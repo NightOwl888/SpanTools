@@ -46,7 +46,11 @@
 
   </Target>
 
+  <PropertyGroup>
+    <SpanTools_TasksAssembly Condition="'$(SpanTools_TasksAssembly)' == ''">$(MSBuildThisFileDirectory)..\tasks\SpanTools.Tasks.dll</SpanTools_TasksAssembly>
+  </PropertyGroup>
+
   <!-- Task to read project.assets.json and extract package version for a PackageId -->
-  <UsingTask TaskName="SpanTools.Tasks.ResolvePackageVersionTask" AssemblyFile="$(MSBuildThisFileDirectory)..\tasks\SpanTools.Tasks.dll" />
+  <UsingTask TaskName="SpanTools.Tasks.ResolvePackageVersionTask" AssemblyFile="$(SpanTools_TasksAssembly)" />
 
 </Project>

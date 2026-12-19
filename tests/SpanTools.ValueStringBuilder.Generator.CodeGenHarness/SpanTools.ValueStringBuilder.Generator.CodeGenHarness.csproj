@@ -16,13 +16,19 @@
     <ValueStringBuilder_UseJavaStyleIndexOf>true</ValueStringBuilder_UseJavaStyleIndexOf>
   </PropertyGroup>
 
-  <Import Project="..\..\src\SpanTools.ValueStringBuilder.Generator.Package\SpanTools.ValueStringBuilder.Generator.targets" />
+  <PropertyGroup>
+    <SpanTools_TasksAssembly>$(MSBuildThisFileDirectory)..\..\src\SpanTools.Tasks\bin\$(Configuration)\netstandard2.0\SpanTools.Tasks.dll</SpanTools_TasksAssembly>
+  </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\SpanTools.Tasks\SpanTools.Tasks.csproj"
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\SpanTools.ValueStringBuilder.Generator\SpanTools.ValueStringBuilder.Generator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
+
+  <Import Project="..\..\src\SpanTools.ValueStringBuilder.Generator.Package\SpanTools.ValueStringBuilder.Generator.targets" />
 
   <ItemGroup>
     <PackageReference Include="J2N" VersionOverride="2.2.0-alpha-0048" />

@@ -15,5 +15,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
   </ItemGroup>
+  
+  <Import Project="..\SpanTools.Generators.Shared\SpanTools.Generators.Shared.projitems" Label="Shared" />
 
 </Project>

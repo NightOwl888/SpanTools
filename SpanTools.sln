@@ -50,6 +50,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SpanTools.ValueStringBuilde
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpanTools.Tasks", "src\SpanTools.Tasks\SpanTools.Tasks.csproj", "{44A3E1B6-0256-4180-9B24-61178B7AB961}"
 EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "SpanTools.Generators.Shared", "src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.shproj", "{03953E97-F178-4978-855F-422BC42179C3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -98,8 +100,13 @@ Global
 		{7731720F-D606-49F5-BBF2-F00F26154163} = {91204677-A345-4C96-9678-2376882FED6E}
 		{7D0525E5-1876-4DDD-B842-BEE6B32349FD} = {91204677-A345-4C96-9678-2376882FED6E}
 		{44A3E1B6-0256-4180-9B24-61178B7AB961} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{03953E97-F178-4978-855F-422BC42179C3} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {01980438-C9CA-4EDC-B135-95B4803EA232}
+	EndGlobalSection
+	GlobalSection(SharedMSBuildProjectFiles) = preSolution
+		src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.projitems*{03953e97-f178-4978-855f-422bc42179c3}*SharedItemsImports = 13
+		src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.projitems*{5e5555b6-ac91-4976-8567-b9c0541104f0}*SharedItemsImports = 5
 	EndGlobalSection
 EndGlobal

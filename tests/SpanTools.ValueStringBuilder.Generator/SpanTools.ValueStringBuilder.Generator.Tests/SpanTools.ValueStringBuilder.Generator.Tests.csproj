@@ -152,7 +152,31 @@
 
     <!-- Since we may be continually using the last build number (unless a commit occurred),
           we need to clear the project local NuGet cache. -->
-    <ForceDeleteDirectory DirectoryPath="$(_RestorePackagesPath)" />
+    <!-- Find all cached versions except the current build. -->
+    <GetDirectories DirectoryPath="$(_RestorePackagesPath)">
+      <Output TaskParameter="Directories" ItemName="_PackageCacheVersionDirectories" />
+    </GetDirectories>
+
+    <PropertyGroup>
+      <_CurrentPackageVersionDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(_RestorePackagesPath)\$(_SpanToolsPackageVersion)'))</_CurrentPackageVersionDirectory>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_StalePackageCacheDirectories Include="@(_PackageCacheVersionDirectories)" />
+      <_StalePackageCacheDirectories Remove="$(_CurrentPackageVersionDirectory)" />
+    </ItemGroup>
+
+    <Message
+      Importance="high"
+      Text="Current package cache directory: $(_CurrentPackageVersionDirectory)" />
+
+    <Message
+      Importance="high"
+      Text="Removing stale package cache directories: @(_StalePackageCacheDirectories)" />
+
+    <ForceDeleteDirectory
+      DirectoryPath="%(_StalePackageCacheDirectories.Identity)"
+      Condition="'@(_StalePackageCacheDirectories)' != ''" />
 
     <!-- Mark restore data as stale so MSBuild will re-run restore -->
     <Delete Files="$(BaseIntermediateOutputPath)project.assets.json" ContinueOnError="true" />
@@ -185,6 +209,33 @@
         {
             // Swallow all exceptions unless MSBuild wants you to fail
             Log.LogMessage(MessageImportance.Low, $"Failed to delete directory '{DirectoryPath}': {ex.Message}");
+        }
+      ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <UsingTask TaskName="GetDirectories" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <DirectoryPath ParameterType="System.String" Required="true" />
+      <Directories ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        string[] directories = Directory.Exists(DirectoryPath)
+            ? Directory.GetDirectories(DirectoryPath)
+            : Array.Empty<string>();
+
+        Directories = new ITaskItem[directories.Length];
+
+        for (int i = 0; i < directories.Length; i++)
+        {
+            Directories[i] = new TaskItem(directories[i]);
         }
       ]]>
       </Code>
