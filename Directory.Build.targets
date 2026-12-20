@@ -260,6 +260,59 @@
     </Task>
   </UsingTask>
 
+  <UsingTask TaskName="ForceDeleteDirectory" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <DirectoryPath ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        try
+        {
+            if (Directory.Exists(DirectoryPath))
+            {
+                Directory.Delete(DirectoryPath, recursive: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            // Swallow all exceptions unless MSBuild wants you to fail
+            Log.LogMessage(MessageImportance.Low, $"Failed to delete directory '{DirectoryPath}': {ex.Message}");
+        }
+      ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <UsingTask TaskName="GetDirectories" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <DirectoryPath ParameterType="System.String" Required="true" />
+      <Directories ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        string[] directories = Directory.Exists(DirectoryPath)
+            ? Directory.GetDirectories(DirectoryPath)
+            : Array.Empty<string>();
+
+        Directories = new ITaskItem[directories.Length];
+
+        for (int i = 0; i < directories.Length; i++)
+        {
+            Directories[i] = new TaskItem(directories[i]);
+        }
+      ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
   <!-- For now, excluding this on Azure DevOps is required for the scripts to properly insert the version numbers, even though we could use the default Nerbank.GitVersioning setup (in theory) because we are strictly following semver -->
   <ItemGroup Condition=" '$(SkipGitVersioning.ToLower())' != 'true' ">
     <PackageReference Include="Nerdbank.GitVersioning" PrivateAssets="All" />

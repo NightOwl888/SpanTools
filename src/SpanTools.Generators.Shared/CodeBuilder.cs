@@ -17,6 +17,25 @@ namespace SpanTools
 
         public CodeBuilder WriteLine() { _writer.WriteLine(); return this; }
         public CodeBuilder WriteLine(string line) { _writer.WriteLine(line); return this; }
+
+        public CodeBuilder WriteLineUnindented()
+        {
+            int indent = _writer.Indent;
+            _writer.Indent = 0;
+            _writer.WriteLine();
+            _writer.Indent = indent;
+            return this;
+        }
+
+        public CodeBuilder WriteLineUnindented(string line)
+        {
+            int indent = _writer.Indent;
+            _writer.Indent = 0;
+            _writer.WriteLine(line);
+            _writer.Indent = indent;
+            return this;
+        }
+
         public CodeBuilder IndentBlock(Action body)
         {
             _writer.Indent++;

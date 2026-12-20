@@ -1,0 +1,73 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+
+    <!-- We intentionally don't have a ref or lib directory in our NuGet package because this is an analyzer-only package -->
+    <NoWarn>$(NoWarn);NU5127;NU5128</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="NuGet Package Settings">
+    <PackageId>SpanTools.ValueListBuilder.Generator</PackageId>
+    <Description>A ValueListBuilder&lt;T&gt; implementation that is generated in your project as a partial ref struct so it can be extended easily.</Description>
+    <PackageTags>$(PackageTags);ValueListBuilder;Text Tools;ReadOnlySpan;ReadOnlyMemory;Mutable Text</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <_IsPackageOutputPathOverridden>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildCommandLineArgs)', '(?i)(?:^|[ ;])[-/]p:PackageOutputPath='))</_IsPackageOutputPathOverridden>
+    <PackageOutputPath Condition=" '$(_IsPackageOutputPathOverridden.ToLower())' != 'true' ">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\_artifacts\NuGetPackages\$(Configuration)'))</PackageOutputPath>
+    <_PackageVersionPropsFile>$(PackageOutputPath)\SpanTools.ValueListBuilder.Generator.Version.props</_PackageVersionPropsFile>
+  </PropertyGroup>
+
+  <PropertyGroup Label="NuGet Package File Paths">
+    <ValueListBuilderGeneratorBuildTargetsFile>$(MSBuildThisFileDirectory)SpanTools.ValueListBuilder.Generator.targets</ValueListBuilderGeneratorBuildTargetsFile>
+    <ValueListBuilderGeneratorAssemblyFile>$(RepositoryRoot)src\SpanTools.ValueListBuilder.Generator\bin\$(Configuration)\$(TargetFramework)\SpanTools.ValueListBuilder.Generator.dll</ValueListBuilderGeneratorAssemblyFile>
+  </PropertyGroup>
+
+  <ItemGroup Label="NuGet Package Files">
+    <None Include="$(ValueListBuilderGeneratorBuildTargetsFile)" Pack="true" PackagePath="build/SpanTools.ValueListBuilder.Generator.targets" />
+
+    <!-- TODO: Add a readme for this package specifically. The plan is to make the tools to generate license files part of this solution, so we will need separate readme files. -->
+    <!--<None Include="readme.md" Pack="true" PackagePath="\readme.md" />-->
+    <None Include="$(ValueListBuilderGeneratorAssemblyFile)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- We only need this to ensure it is built before this project is. We include all dependent projects because
+         it is required by the MSBuild target below. Granted, including only SPDX.CodeAnalysis.CSharp.csproj would work
+         in normal scenarios, but when executing an MSBuild target from a consuming project (SPDX.CodeAnalysis.Sample.csproj),
+         these are required to be built first and in the order that they are listed here. -->
+    <ProjectReference Include="..\SpanTools.ValueListBuilder.Generator\SpanTools.ValueListBuilder.Generator.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="EnsureDependenciesBuilt" BeforeTargets="PrepareForBuild" Condition=" '$(SkipPackageBuild.ToLower())' != 'true' ">
+    <MSBuild Projects="@(ProjectReference)" Targets="Restore;PrepareForBuild;Build" Properties="Configuration=$(Configuration)" BuildInParallel="false" />
+  </Target>
+
+  <Target Name="AppendDebugTimestampToPackageVersion"
+      AfterTargets="GetBuildVersion">
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+      <!-- Append timestamp every ~2 seconds -->
+      <PackageVersion>
+        $(PackageVersion)-debug-$([System.DateTime]::UtcNow.DayOfYear)-$([System.Math]::Floor($([System.DateTime]::UtcNow.TimeOfDay.TotalSeconds)))
+      </PackageVersion>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="GeneratePackageVersionProps" DependsOnTargets="GetBuildVersion" AfterTargets="BeforeBuild" Condition=" '$(SkipPackageBuild.ToLower())' != 'true' ">
+    <MakeDir Directories="$(PackageOutputPath)" Condition="!Exists('$(PackageOutputPath)')" />
+
+    <GenerateVersionProps OutputFile="$(_PackageVersionPropsFile)" Version="$(PackageVersion)" />
+  </Target>
+
+  <Target Name="CleanNuGetPackagesDirectory" AfterTargets="Clean">
+    <ItemGroup>
+      <__NuGetFilePaths Include="$(PackageOutputPath)\*.nupkg" />
+    </ItemGroup>
+
+    <Delete Files="@(__NuGetFilePaths);$(_PackageVersionPropsFile)" />
+  </Target>
+
+</Project>

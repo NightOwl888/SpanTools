@@ -1,0 +1,31 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- 
+    Generates a props-like configuration file that the generator reads as an AdditionalFile.
+    Runs before CoreCompile so the file exists when the generator executes.
+  -->
+  <Target Name="GenerateValueListBuilderProps"
+          BeforeTargets="CoreCompile">
+
+    <PropertyGroup>
+      <_VSBPropsFile>$(IntermediateOutputPath)SpanTools.ValueListBuilder.Generator.props</_VSBPropsFile>
+    </PropertyGroup>
+
+    <!-- Batch all generator-related settings here -->
+    <ItemGroup>
+      <VSBProps Include="ValueListBuilder_Namespace=$(ValueListBuilder_Namespace)" />
+    </ItemGroup>
+
+    <!-- Write all properties to one file -->
+    <WriteLinesToFile
+        File="$(_VSBPropsFile)"
+        Lines="@(VSBProps)"
+        Overwrite="true" />
+
+    <!-- Ensure Roslyn sees it as an AdditionalFile -->
+    <ItemGroup>
+      <AdditionalFiles Include="$(_VSBPropsFile)" />
+    </ItemGroup>
+
+  </Target>
+
+</Project>

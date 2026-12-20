@@ -9,7 +9,11 @@
     <Import_RootNamespace>SpanTools.Generators.Shared</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)AccessibilityHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Builders\ArraysBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CodeBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Builders\RuntimeHelperBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Builders\ValueListBuilderBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Text\LineSplitEnumerator.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Text\SplitEntry.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Text\TextExtensions.cs" />

@@ -1,0 +1,7 @@
+﻿<Project>
+
+  <PropertyGroup Label="ValueListBuilder Options">
+    <ValueListBuilder_Namespace>MyNamespace</ValueListBuilder_Namespace>
+  </PropertyGroup>
+
+</Project>

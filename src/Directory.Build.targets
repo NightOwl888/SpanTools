@@ -23,4 +23,32 @@
     </PropertyGroup>
   </Target>
 
+  <UsingTask TaskName="GenerateVersionProps" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+
+    <ParameterGroup>
+      <OutputFile ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+
+    <Task>
+      <Using Namespace="System.Xml" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+            var trimmedVersion = Version.Trim();
+            var settings = new XmlWriterSettings { Indent = true };
+            using (var writer = XmlWriter.Create(OutputFile, settings))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("Project");
+                writer.WriteStartElement("PropertyGroup");
+                writer.WriteElementString("_SpanToolsPackageVersion", trimmedVersion);
+                writer.WriteEndElement(); // PropertyGroup
+                writer.WriteEndElement(); // Project
+                writer.WriteEndDocument();
+            }
+          ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
 </Project>

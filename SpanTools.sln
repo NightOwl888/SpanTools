@@ -52,6 +52,21 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpanTools.Tasks", "src\Span
 EndProject
 Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "SpanTools.Generators.Shared", "src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.shproj", "{03953E97-F178-4978-855F-422BC42179C3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpanTools.ValueListBuilder.Generator", "src\SpanTools.ValueListBuilder.Generator\SpanTools.ValueListBuilder.Generator.csproj", "{76F3A7ED-CAEF-4634-89C3-42AEF9B617F1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SpanTools.ValueListBuilder.Generator", "SpanTools.ValueListBuilder.Generator", "{035F07D0-E46B-4A2F-995B-CCCFBBE97EEA}"
+	ProjectSection(SolutionItems) = preProject
+		tests\SpanTools.ValueListBuilder.Generator\DefaultConfig.props = tests\SpanTools.ValueListBuilder.Generator\DefaultConfig.props
+		tests\SpanTools.ValueListBuilder.Generator\Directory.Build.props = tests\SpanTools.ValueListBuilder.Generator\Directory.Build.props
+		tests\SpanTools.ValueListBuilder.Generator\Directory.Build.targets = tests\SpanTools.ValueListBuilder.Generator\Directory.Build.targets
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpanTools.ValueListBuilder.Generator.CodeGenHarness", "tests\SpanTools.ValueListBuilder.Generator.CodeGenHarness\SpanTools.ValueListBuilder.Generator.CodeGenHarness.csproj", "{A13FFA4F-E52D-410E-937C-AE62D9F45FA6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpanTools.ValueListBuilder.Generator.Package", "src\SpanTools.ValueListBuilder.Generator.Package\SpanTools.ValueListBuilder.Generator.Package.csproj", "{91584D4B-935D-4428-8522-60C569E55CEC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpanTools.ValueListBuilder.Generator.Tests", "tests\SpanTools.ValueListBuilder.Generator\SpanTools.ValueListBuilder.Generator.Tests\SpanTools.ValueListBuilder.Generator.Tests.csproj", "{CA5CC20D-25F7-4F50-980E-32726FA2D9FD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -88,6 +103,22 @@ Global
 		{44A3E1B6-0256-4180-9B24-61178B7AB961}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{44A3E1B6-0256-4180-9B24-61178B7AB961}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{44A3E1B6-0256-4180-9B24-61178B7AB961}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76F3A7ED-CAEF-4634-89C3-42AEF9B617F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76F3A7ED-CAEF-4634-89C3-42AEF9B617F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76F3A7ED-CAEF-4634-89C3-42AEF9B617F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76F3A7ED-CAEF-4634-89C3-42AEF9B617F1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A13FFA4F-E52D-410E-937C-AE62D9F45FA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A13FFA4F-E52D-410E-937C-AE62D9F45FA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A13FFA4F-E52D-410E-937C-AE62D9F45FA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A13FFA4F-E52D-410E-937C-AE62D9F45FA6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{91584D4B-935D-4428-8522-60C569E55CEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{91584D4B-935D-4428-8522-60C569E55CEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{91584D4B-935D-4428-8522-60C569E55CEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{91584D4B-935D-4428-8522-60C569E55CEC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CA5CC20D-25F7-4F50-980E-32726FA2D9FD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CA5CC20D-25F7-4F50-980E-32726FA2D9FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CA5CC20D-25F7-4F50-980E-32726FA2D9FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CA5CC20D-25F7-4F50-980E-32726FA2D9FD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -101,6 +132,11 @@ Global
 		{7D0525E5-1876-4DDD-B842-BEE6B32349FD} = {91204677-A345-4C96-9678-2376882FED6E}
 		{44A3E1B6-0256-4180-9B24-61178B7AB961} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{03953E97-F178-4978-855F-422BC42179C3} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{76F3A7ED-CAEF-4634-89C3-42AEF9B617F1} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{035F07D0-E46B-4A2F-995B-CCCFBBE97EEA} = {91204677-A345-4C96-9678-2376882FED6E}
+		{A13FFA4F-E52D-410E-937C-AE62D9F45FA6} = {91204677-A345-4C96-9678-2376882FED6E}
+		{91584D4B-935D-4428-8522-60C569E55CEC} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{CA5CC20D-25F7-4F50-980E-32726FA2D9FD} = {035F07D0-E46B-4A2F-995B-CCCFBBE97EEA}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {01980438-C9CA-4EDC-B135-95B4803EA232}
@@ -108,5 +144,6 @@ Global
 	GlobalSection(SharedMSBuildProjectFiles) = preSolution
 		src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.projitems*{03953e97-f178-4978-855f-422bc42179c3}*SharedItemsImports = 13
 		src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.projitems*{5e5555b6-ac91-4976-8567-b9c0541104f0}*SharedItemsImports = 5
+		src\SpanTools.Generators.Shared\SpanTools.Generators.Shared.projitems*{76f3a7ed-caef-4634-89c3-42aef9b617f1}*SharedItemsImports = 5
 	EndGlobalSection
 EndGlobal

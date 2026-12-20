@@ -1,0 +1,110 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SpanTools.Generator.Tests</RootNamespace>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SpanTools.TestUtilities\SpanTools.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Detect if PackageOutputPath was passed explicitly on the command line -->
+    <_IsPackageOutputPathOverridden>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildCommandLineArgs)', '(?i)(?:^|[ ;])[-/]p:PackageOutputPath='))</_IsPackageOutputPathOverridden>
+    <_ArtifactsDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\..\_artifacts'))</_ArtifactsDirectory>
+    <_NuGetPackageOutputPath>$(_ArtifactsDirectory)\NuGetPackages\$(Configuration)</_NuGetPackageOutputPath>
+    <_NuGetPackageOutputPath Condition=" '$(_IsPackageOutputPathOverridden.ToLower())' == 'true' ">$(PackageOutputPath)</_NuGetPackageOutputPath>
+    <_PackageVersionPropsFilePath>$(_NuGetPackageOutputPath)\SpanTools.ValueListBuilder.Generator.Version.props</_PackageVersionPropsFilePath>
+    <!-- We install the analyzer package in a local directory so we don't pollute the
+          .nuget cache on the dev machine with temporary builds -->
+    <RestorePackagesPath>obj/LocalNuGetPackages</RestorePackagesPath>
+    <_RestorePackagesPath>$(RestorePackagesPath)/spantools.valuelistbuilder.generator</_RestorePackagesPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RestoreSources Condition="Exists('$(_NuGetPackageOutputPath)')">$(RestoreSources);$(_NuGetPackageOutputPath)</RestoreSources>
+    <RestoreSources>$(RestoreSources);https://api.nuget.org/v3/index.json</RestoreSources>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Visual Studio blocks MSBuild from being able to check whether files are up-to-date.
+          So, we disable that here to gain access to that info. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <Import Project="$(_PackageVersionPropsFilePath)" Condition="Exists('$(_PackageVersionPropsFilePath)')" />
+
+  <ItemGroup Condition="Exists('$(_PackageVersionPropsFilePath)')">
+    <PackageReference Include="SpanTools.ValueListBuilder.Generator" VersionOverride="$(_SpanToolsPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="!Exists('$(_PackageVersionPropsFilePath)')">
+    <Compile Remove="**/*.cs;!TestPackageNotBuilt.cs;!obj/**/*.cs;!bin/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(_PackageVersionPropsFilePath)')">
+    <Compile Remove="TestPackageNotBuilt.cs" />
+  </ItemGroup>
+
+  <Target Name="SetDefineConstants" BeforeTargets="CoreCompile">
+
+    <PropertyGroup Label="Compilation Options">
+      <_EffectiveNamespace>$(RootNamespace)</_EffectiveNamespace>
+      <_EffectiveNamespace Condition=" '$(ValueListBuilder_Namespace)' != '' ">$(ValueListBuilder_Namespace)</_EffectiveNamespace>
+      <DefineConstants Condition=" '$(_EffectiveNamespace)' == 'MyNamespace' ">$(DefineConstants);FEATURE_NAMESPACE_MYNAMESPACE</DefineConstants>
+      <DefineConstants Condition=" '$(_EffectiveNamespace)' == 'Lucene.Net' ">$(DefineConstants);FEATURE_NAMESPACE_LUCENENET</DefineConstants>
+      <DefineConstants Condition=" '$(_EffectiveNamespace)' == '' Or '$(_EffectiveNamespace.ToLower())' == 'global::' ">$(DefineConstants);FEATURE_NAMESPACE_GLOBAL</DefineConstants>
+    </PropertyGroup>
+
+  </Target>
+
+  <Target Name="EnsureNuGetPackageBuilt" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipPackageBuild.ToLower())' != 'true' ">
+
+    <Message Importance="high" Text="Running NuGet Package Build..." />
+
+    <!-- Build the project that produces the NuGet package -->
+    <MSBuild Projects="..\..\..\src\SpanTools.ValueListBuilder.Generator.Package\SpanTools.ValueListBuilder.Generator.Package.csproj" Targets="Restore;PrepareForBuild;Build" Properties="Configuration=$(Configuration)" />
+
+    <!-- Since we may be continually using the last build number (unless a commit occurred),
+          we need to clear the project local NuGet cache. -->
+    <!-- Find all cached versions except the current build. -->
+    <GetDirectories DirectoryPath="$(_RestorePackagesPath)">
+      <Output TaskParameter="Directories" ItemName="_PackageCacheVersionDirectories" />
+    </GetDirectories>
+
+    <PropertyGroup>
+      <_CurrentPackageVersionDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(_RestorePackagesPath)\$(_SpanToolsPackageVersion)'))</_CurrentPackageVersionDirectory>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_StalePackageCacheDirectories Include="@(_PackageCacheVersionDirectories)" />
+      <_StalePackageCacheDirectories Remove="$(_CurrentPackageVersionDirectory)" />
+    </ItemGroup>
+
+    <Message
+      Importance="high"
+      Text="Current package cache directory: $(_CurrentPackageVersionDirectory)" />
+
+    <Message
+      Importance="high"
+      Text="Removing stale package cache directories: @(_StalePackageCacheDirectories)" />
+
+    <ForceDeleteDirectory
+      DirectoryPath="%(_StalePackageCacheDirectories.Identity)"
+      Condition="'@(_StalePackageCacheDirectories)' != ''" />
+
+    <!-- Mark restore data as stale so MSBuild will re-run restore -->
+    <Delete Files="$(BaseIntermediateOutputPath)project.assets.json" ContinueOnError="true" />
+
+    <!-- Restore again, now that the .nupkg should exist -->
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Restore" Properties="Configuration=$(Configuration)" />
+  </Target>
+
+  <Target Name="CleanRestorePackagesPath" AfterTargets="Clean" Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipPackageBuild.ToLower())' != 'true' ">
+    <ForceDeleteDirectory DirectoryPath="$(_RestorePackagesPath)" />
+  </Target>
+
+</Project>
