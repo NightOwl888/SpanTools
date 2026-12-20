@@ -177,10 +177,10 @@ jobs:
           Add-Content $env:GITHUB_PATH "`n$($env:HOME)/.dotnet/tools"
 
       # Install the .NET SDK
-      - name: Setup .NET 8.0
+      - name: Setup .NET 10.0
         uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - name: Download NuGet Artifacts
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
