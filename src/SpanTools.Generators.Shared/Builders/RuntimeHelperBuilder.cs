@@ -26,16 +26,16 @@ namespace SpanTools.Builders
                 cb.WriteLine("/// <returns><c>true</c> if the given type is a reference type or a value type that");
                 cb.WriteLine("/// contains references; otherwise, <c>false</c>.</returns>");
                 cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
-                cb.WriteLine("public static bool IsReferenceOrContainsReferences<T>()");
+                cb.WriteLine("public static bool IsReferenceOrContainsReferences<TType>()");
                 cb.WriteLineUnindented("#if NET5_0_OR_GREATER || NETSTANDARD2_1_OR_GREATER");
                 cb.IndentBlock(() =>
                 {
-                    cb.WriteLine("=> RuntimeHelpers.IsReferenceOrContainsReferences<T>();");
+                    cb.WriteLine("=> RuntimeHelpers.IsReferenceOrContainsReferences<TType>();");
                 });
                 cb.WriteLineUnindented("#else");
                 cb.IndentBlock(() =>
                 {
-                    cb.WriteLine("=> ReferenceOrContainsReferencesHolder<T>.Value;");
+                    cb.WriteLine("=> ReferenceOrContainsReferencesHolder<TType>.Value;");
                 });
                 cb.WriteLineUnindented("#endif");
                 cb.WriteLine();
