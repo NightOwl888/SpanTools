@@ -30,7 +30,7 @@
     <_PackageVersionPropsFilePath>$(_NuGetPackageOutputPath)\SpanTools.ValueListBuilder.Generator.Version.props</_PackageVersionPropsFilePath>
     <!-- We install the analyzer package in a local directory so we don't pollute the
           .nuget cache on the dev machine with temporary builds -->
-    <RestorePackagesPath>obj/LocalNuGetPackages</RestorePackagesPath>
+    <RestorePackagesPath>obj/.nuget</RestorePackagesPath>
     <_RestorePackagesPath>$(RestorePackagesPath)/spantools.valuelistbuilder.generator</_RestorePackagesPath>
   </PropertyGroup>
 
