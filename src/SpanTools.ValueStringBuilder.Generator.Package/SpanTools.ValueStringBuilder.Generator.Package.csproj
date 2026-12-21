@@ -8,7 +8,7 @@
     <IncludeSymbols>false</IncludeSymbols>
 
     <!-- We intentionally don't have a ref or lib directory in our NuGet package because this is an analyzer-only package -->
-    <NoWarn>$(NoWarn);NU5127;NU5128</NoWarn>
+    <NoWarn>$(NoWarn);NU5100;NU5127;NU5128</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Label="NuGet Package Settings">
