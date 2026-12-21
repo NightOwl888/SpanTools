@@ -1,4 +1,4 @@
-﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!-- 
     Generates a props-like configuration file that the generator reads as an AdditionalFile.
     Runs before CoreCompile so the file exists when the generator executes.
@@ -7,24 +7,24 @@
           BeforeTargets="CoreCompile">
 
     <PropertyGroup>
-      <_VSBPropsFile>$(IntermediateOutputPath)SpanTools.ValueListBuilder.Generator.props</_VSBPropsFile>
+      <_ValueListBuilderPropsFile>$(IntermediateOutputPath)SpanTools.ValueListBuilder.Generator.props</_ValueListBuilderPropsFile>
     </PropertyGroup>
 
     <!-- Batch all generator-related settings here -->
     <ItemGroup>
-      <VSBProps Include="ValueListBuilder_Namespace=$(ValueListBuilder_Namespace)" />
-      <VSBProps Include="ValueListBuilder_IncludeAsMemoryMethods=$(ValueListBuilder_IncludeAsMemoryMethods)" />
+      <_ValueListBuilderProps Include="ValueListBuilder_Namespace=$(ValueListBuilder_Namespace)" />
+      <_ValueListBuilderProps Include="ValueListBuilder_IncludeAsMemoryMethods=$(ValueListBuilder_IncludeAsMemoryMethods)" />
     </ItemGroup>
 
     <!-- Write all properties to one file -->
     <WriteLinesToFile
-        File="$(_VSBPropsFile)"
-        Lines="@(VSBProps)"
+        File="$(_ValueListBuilderPropsFile)"
+        Lines="@(_ValueListBuilderProps)"
         Overwrite="true" />
 
     <!-- Ensure Roslyn sees it as an AdditionalFile -->
     <ItemGroup>
-      <AdditionalFiles Include="$(_VSBPropsFile)" />
+      <AdditionalFiles Include="$(_ValueListBuilderPropsFile)" />
     </ItemGroup>
 
   </Target>

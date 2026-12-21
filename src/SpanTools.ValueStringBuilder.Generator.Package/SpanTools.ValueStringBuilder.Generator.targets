@@ -18,30 +18,30 @@
     </ResolvePackageVersionTask>
     
     <PropertyGroup>
-      <_VSBPropsFile>$(IntermediateOutputPath)SpanTools.ValueStringBuilder.Generator.props</_VSBPropsFile>
+      <_ValueStringBuilderPropsFile>$(IntermediateOutputPath)SpanTools.ValueStringBuilder.Generator.props</_ValueStringBuilderPropsFile>
     </PropertyGroup>
 
     <!-- Batch all generator-related settings here -->
     <ItemGroup>
-      <VSBProps Include="ValueStringBuilder_Namespace=$(ValueStringBuilder_Namespace)" />
-      <VSBProps Include="ValueStringBuilder_IncludeMaxLengthTracking=$(ValueStringBuilder_IncludeMaxLengthTracking)" />
-      <VSBProps Include="ValueStringBuilder_IncludeAsMemoryMethods=$(ValueStringBuilder_IncludeAsMemoryMethods)" />
-      <VSBProps Include="ValueStringBuilder_IncludesJ2N=$(ValueStringBuilder_IncludesJ2N)" />
-      <VSBProps Include="ValueStringBuilder_J2NPackageVersion=$(_J2N_ResolvedPackageVersion)" />
-      <VSBProps Include="ValueStringBuilder_IncludeCodepointSupport=$(ValueStringBuilder_IncludeCodepointSupport)" />
-      <VSBProps Include="ValueStringBuilder_UseJavaStyleFormatting=$(ValueStringBuilder_UseJavaStyleFormatting)" />
-      <VSBProps Include="ValueStringBuilder_UseJavaStyleIndexOf=$(ValueStringBuilder_UseJavaStyleIndexOf)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_Namespace=$(ValueStringBuilder_Namespace)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_IncludeMaxLengthTracking=$(ValueStringBuilder_IncludeMaxLengthTracking)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_IncludeAsMemoryMethods=$(ValueStringBuilder_IncludeAsMemoryMethods)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_IncludesJ2N=$(ValueStringBuilder_IncludesJ2N)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_J2NPackageVersion=$(_J2N_ResolvedPackageVersion)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_IncludeCodepointSupport=$(ValueStringBuilder_IncludeCodepointSupport)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_UseJavaStyleFormatting=$(ValueStringBuilder_UseJavaStyleFormatting)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_UseJavaStyleIndexOf=$(ValueStringBuilder_UseJavaStyleIndexOf)" />
     </ItemGroup>
 
     <!-- Write all properties to one file -->
     <WriteLinesToFile
-        File="$(_VSBPropsFile)"
-        Lines="@(VSBProps)"
+        File="$(_ValueStringBuilderPropsFile)"
+        Lines="@(_ValueStringBuilderProps)"
         Overwrite="true" />
 
     <!-- Ensure Roslyn sees it as an AdditionalFile -->
     <ItemGroup>
-      <AdditionalFiles Include="$(_VSBPropsFile)" />
+      <AdditionalFiles Include="$(_ValueStringBuilderPropsFile)" />
     </ItemGroup>
 
   </Target>
