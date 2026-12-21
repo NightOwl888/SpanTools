@@ -6,7 +6,8 @@ on:
       publish_test_assemblies:
         description: "Publish test assemblies"
         required: false
-        default: "false"
+        default: false
+        type: boolean
   push:
     branches:
       - main
