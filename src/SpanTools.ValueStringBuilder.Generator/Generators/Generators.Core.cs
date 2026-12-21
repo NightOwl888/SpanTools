@@ -354,7 +354,7 @@ namespace SpanTools
                     cb.WriteLine("{");
                     cb.IndentBlock(() =>
                     {
-                        cb.WriteLine("Debug.Assert(_arrayToReturnToPool != null, \"ValueStringBuilder must be constructed using ValueStringBuilder(int) or ValueStringBuilder() to use as memory.\");");
+                        cb.WriteLine("Debug.Assert(_arrayToReturnToPool != null, \"ValueStringBuilder must be constructed using ValueStringBuilder(int) to use as memory.\");");
                         cb.WriteLine("if (terminate)");
                         cb.WriteLine("{");
                         cb.IndentBlock(() =>
@@ -381,7 +381,7 @@ namespace SpanTools
                     cb.WriteLine("{");
                     cb.IndentBlock(() =>
                     {
-                        cb.WriteLine("Debug.Assert(_arrayToReturnToPool != null, \"ValueStringBuilder must be constructed using ValueStringBuilder(int) or ValueStringBuilder() to use as memory.\");");
+                        cb.WriteLine("Debug.Assert(_arrayToReturnToPool != null, \"ValueStringBuilder must be constructed using ValueStringBuilder(int) to use as memory.\");");
                         cb.WriteLine("return _arrayToReturnToPool.AsMemory(0, _pos);");
                     });
                     cb.WriteLine("}");
@@ -400,7 +400,7 @@ namespace SpanTools
                     cb.WriteLine("{");
                     cb.IndentBlock(() =>
                     {
-                        cb.WriteLine("Debug.Assert(_arrayToReturnToPool != null, \"ValueStringBuilder must be constructed using ValueStringBuilder(int) or ValueStringBuilder() to use as memory.\");");
+                        cb.WriteLine("Debug.Assert(_arrayToReturnToPool != null, \"ValueStringBuilder must be constructed using ValueStringBuilder(int) to use as memory.\");");
                         cb.WriteLine("return _arrayToReturnToPool.AsMemory(start, _pos - start);");
                     });
                     cb.WriteLine("}");

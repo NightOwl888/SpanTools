@@ -65,6 +65,7 @@ namespace SpanTools
                 options.Namespace ??= rootNamespace;
 
                 spc.AddSource("ValueListBuilder.g.cs", SourceText.From(Generators.GenerateValueListBuilder(options), Encoding.UTF8));
+                spc.AddSource("ValueListBuilder.BufferWriter.g.cs", SourceText.From(Generators.GenerateValueListBuilderBufferWriter(options), Encoding.UTF8));
                 spc.AddSource("ValueListBuilder.RuntimeHelper.g.cs", SourceText.From(Generators.GenerateValueListBuilderRuntimeHelper(options), Encoding.UTF8));
                 spc.AddSource("ValueListBuilder.Arrays.g.cs", SourceText.From(Generators.GenerateValueListBuilderArrays(options), Encoding.UTF8));
             });

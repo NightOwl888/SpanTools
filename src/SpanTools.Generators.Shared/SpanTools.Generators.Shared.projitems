@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)AccessibilityHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Builders\ArraysBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Builders\ValueListBuilderBufferWriterBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CodeBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Builders\RuntimeHelperBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Builders\ValueListBuilderBuilder.cs" />

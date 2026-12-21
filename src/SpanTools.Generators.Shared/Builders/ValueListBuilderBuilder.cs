@@ -22,11 +22,12 @@ namespace SpanTools.Builders
                 cb.WriteLine("private T[]? _arrayFromPool;");
                 cb.WriteLine("private int _pos;");
                 cb.WriteLine();
-                cb.WriteLine("public ValueListBuilder(Span<T?> scratchBuffer)");
+                cb.WriteLine("public ValueListBuilder(Span<T?> initialBuffer)");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
-                    cb.WriteLine("_span = scratchBuffer!;");
+                    cb.WriteLine("_span = initialBuffer!;");
+                    cb.WriteLine("_pos = 0;");
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
@@ -34,7 +35,11 @@ namespace SpanTools.Builders
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
-                    cb.WriteLine("Grow(capacity);");
+                    cb.WriteLine("Debug.Assert(capacity >= 0);");
+                    cb.WriteLine();
+                    cb.WriteLine("_arrayFromPool = ArrayPool<T>.Shared.Rent(capacity);");
+                    cb.WriteLine("_span = _arrayFromPool;");
+                    cb.WriteLine("_pos = 0;");
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
@@ -215,6 +220,10 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Creates a new read-only span around the contents of the builder.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <returns>The read-only span representation of the sequence.</returns>");
                 cb.WriteLine("public ReadOnlySpan<T> AsSpan()");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
@@ -223,6 +232,103 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
+
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Creates a new read-only span around a portion of the contents of the builder starting");
+                cb.WriteLine("/// from a specified position to <see cref=\"Length\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"start\">The index at which to begin this slice.</param>");
+                cb.WriteLine("/// <returns>The read-only span representation of the sequence.</returns>");
+                cb.WriteLine("/// <remarks><paramref name=\"start\"/> range checks are performed using <see cref=\"Debug.Assert(bool)\"/>.</remarks>");
+                cb.WriteLine("public ReadOnlySpan<T> AsSpan(int start)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert((uint)start <= (uint)_pos);");
+                    cb.WriteLine();
+                    cb.WriteLine("return _span.Slice(start, _pos - start);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Creates a new read-only span around a portion of the contents of the builder starting");
+                cb.WriteLine("/// from a specified position for a specified number of elements.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"start\">The index at which to begin this slice.</param>");
+                cb.WriteLine("/// <param name=\"length\">The desired length for the slice.</param>");
+                cb.WriteLine("/// <returns>The read-only span representation of the sequence.</returns>");
+                cb.WriteLine("/// <remarks><paramref name=\"start\"/> and <paramref name=\"length\"/> range checks are performed");
+                cb.WriteLine("/// using <see cref=\"Debug.Assert(bool)\"/>.</remarks>");
+                cb.WriteLine("public ReadOnlySpan<T> AsSpan(int start, int length)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert((uint)start <= (uint)_pos);");
+                    cb.WriteLine("Debug.Assert((uint)length <= (uint)(_pos - start));");
+                    cb.WriteLine();
+                    cb.WriteLine("return _span.Slice(start, length);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+
+                // TODO: Add a property to make AsMemory(), GetMemory() conditional
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Returns a memory around the contents of the builder.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
+                cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
+                cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("public ReadOnlyMemory<T> AsMemory()");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                    // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
+                    cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, 0, _pos);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Returns a memory around the contents of the builder starting");
+                cb.WriteLine("/// from a specified position to <see cref=\"Length\"/>.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
+                cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
+                cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("public ReadOnlyMemory<T> AsMemory(int start)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                    // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
+                    cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, start, _pos - start);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Returns a memory around the contents of the builder starting");
+                cb.WriteLine("/// from a specified position for a specified number of elements.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
+                cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
+                cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("public ReadOnlyMemory<T> AsMemory(int start, int length)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                    // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
+                    cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, start, length);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+
                 cb.WriteLine("public bool TryCopyTo(Span<T> destination, out int itemsWritten)");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
@@ -241,7 +347,7 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
-                cb.WriteLine("public bool Reverse() // J2N: Added to allow for reversing the list");
+                cb.WriteLine("public bool Reverse() // SpanTools: Added to allow for reversing the list");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
