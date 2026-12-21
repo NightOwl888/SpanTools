@@ -339,7 +339,7 @@ jobs:
           path: ${{ env.TEST_RESULTS_ROOT_DIR }}
 
       - name: Upload Test Binaries
-        if: always()
+        if: always() && inputs.publish_test_assemblies == true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-binaries-${{ matrix.os }}-${{ matrix.arch }}
