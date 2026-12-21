@@ -12,7 +12,7 @@ namespace SpanTools.Builders
             cb.WriteLine("using System.Runtime.CompilerServices;");
         }
 
-        public static void GenerateType(CodeBuilder cb, Accessibility accessibility = Accessibility.Internal)
+        public static void GenerateType(CodeBuilder cb, Accessibility accessibility = Accessibility.Internal, bool includeAsMemoryMethods = false)
         {
             cb.WriteLine($"{AccessibilityHelper.FormatAccessibility(accessibility)} ref partial struct ValueListBuilder<T>");
             cb.WriteLine("{");
@@ -272,62 +272,64 @@ namespace SpanTools.Builders
                 cb.WriteLine("}");
                 cb.WriteLine();
 
-                // TODO: Add a property to make AsMemory(), GetMemory() conditional
-                cb.WriteLine("/// <summary>");
-                cb.WriteLine("/// Returns a memory around the contents of the builder.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
-                cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
-                cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
-                cb.WriteLine("/// </summary>");
-                cb.WriteLine("public ReadOnlyMemory<T> AsMemory()");
-                cb.WriteLine("{");
-                cb.IndentBlock(() =>
+                if (includeAsMemoryMethods)
                 {
-                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
-                    // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
-                    cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, 0, _pos);");
-                });
-                cb.WriteLine("}");
-                cb.WriteLine();
+                    cb.WriteLine("/// <summary>");
+                    cb.WriteLine("/// Returns a memory around the contents of the builder.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
+                    cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
+                    cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
+                    cb.WriteLine("/// </summary>");
+                    cb.WriteLine("public ReadOnlyMemory<T> AsMemory()");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                        // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
+                        cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, 0, _pos);");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
 
-                cb.WriteLine("/// <summary>");
-                cb.WriteLine("/// Returns a memory around the contents of the builder starting");
-                cb.WriteLine("/// from a specified position to <see cref=\"Length\"/>.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
-                cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
-                cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
-                cb.WriteLine("/// </summary>");
-                cb.WriteLine("public ReadOnlyMemory<T> AsMemory(int start)");
-                cb.WriteLine("{");
-                cb.IndentBlock(() =>
-                {
-                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
-                    // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
-                    cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, start, _pos - start);");
-                });
-                cb.WriteLine("}");
-                cb.WriteLine();
+                    cb.WriteLine("/// <summary>");
+                    cb.WriteLine("/// Returns a memory around the contents of the builder starting");
+                    cb.WriteLine("/// from a specified position to <see cref=\"Length\"/>.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
+                    cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
+                    cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
+                    cb.WriteLine("/// </summary>");
+                    cb.WriteLine("public ReadOnlyMemory<T> AsMemory(int start)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                        // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
+                        cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, start, _pos - start);");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
 
-                cb.WriteLine("/// <summary>");
-                cb.WriteLine("/// Returns a memory around the contents of the builder starting");
-                cb.WriteLine("/// from a specified position for a specified number of elements.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
-                cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
-                cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
-                cb.WriteLine("/// </summary>");
-                cb.WriteLine("public ReadOnlyMemory<T> AsMemory(int start, int length)");
-                cb.WriteLine("{");
-                cb.IndentBlock(() =>
-                {
-                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
-                    // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
-                    cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, start, length);");
-                });
-                cb.WriteLine("}");
-                cb.WriteLine();
+                    cb.WriteLine("/// <summary>");
+                    cb.WriteLine("/// Returns a memory around the contents of the builder starting");
+                    cb.WriteLine("/// from a specified position for a specified number of elements.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// NOTE: This can only be used if this instance is constructed using the <see cref=\"ValueListBuilder(int)\"/>");
+                    cb.WriteLine("/// constructor and you ensure that the returned value goes out of scope");
+                    cb.WriteLine("/// prior to calling <see cref=\"Dispose()\"/>.");
+                    cb.WriteLine("/// </summary>");
+                    cb.WriteLine("public ReadOnlyMemory<T> AsMemory(int start, int length)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                        // We don't use the AsMemory() extension method because it is buggy when using .NET 10+ SDKs with .NET Framework.
+                        cb.WriteLine("return new ReadOnlyMemory<T>(_arrayFromPool, start, length);");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                }
 
                 cb.WriteLine("public bool TryCopyTo(Span<T> destination, out int itemsWritten)");
                 cb.WriteLine("{");

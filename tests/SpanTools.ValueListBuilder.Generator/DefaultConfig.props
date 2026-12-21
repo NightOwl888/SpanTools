@@ -2,6 +2,7 @@
 
   <PropertyGroup Label="ValueListBuilder Options">
     <ValueListBuilder_Namespace>MyNamespace</ValueListBuilder_Namespace>
+    <ValueListBuilder_IncludeAsMemoryMethods>true</ValueListBuilder_IncludeAsMemoryMethods>
   </PropertyGroup>
 
 </Project>

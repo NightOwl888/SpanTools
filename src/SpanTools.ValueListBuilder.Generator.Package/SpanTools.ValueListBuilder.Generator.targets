@@ -13,6 +13,7 @@
     <!-- Batch all generator-related settings here -->
     <ItemGroup>
       <VSBProps Include="ValueListBuilder_Namespace=$(ValueListBuilder_Namespace)" />
+      <VSBProps Include="ValueListBuilder_IncludeAsMemoryMethods=$(ValueListBuilder_IncludeAsMemoryMethods)" />
     </ItemGroup>
 
     <!-- Write all properties to one file -->

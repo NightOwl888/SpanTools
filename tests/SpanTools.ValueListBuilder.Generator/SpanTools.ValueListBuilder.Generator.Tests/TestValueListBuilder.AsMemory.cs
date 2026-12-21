@@ -15,6 +15,8 @@ using Lucene.Net;
 
 namespace SpanTools.Generator.Tests
 {
+#if FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS
+
     public partial class TestValueListBuilder
     {
         [Theory]
@@ -66,4 +68,6 @@ namespace SpanTools.Generator.Tests
             }
         }
     }
+
+#endif
 }

@@ -17,7 +17,7 @@ namespace SpanTools
             cb.WriteLine();
             WriteNamespace(cb, options);
             cb.WriteLine();
-            ValueListBuilderBufferWriterBuilder.GenerateType(cb, valueListBuilderAccessibility);
+            ValueListBuilderBufferWriterBuilder.GenerateType(cb, valueListBuilderAccessibility, options.IncludeAsMemory);
 
             return sb.ToString();
         }

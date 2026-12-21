@@ -13,7 +13,8 @@
 
   <ItemGroup Label="Test Matrix">
     <MatrixOption Include="RootNamespace" Values="MyNamespace;Lucene.Net" />
-    <MatrixOption Include="ValueStringBuilder_Namespace" Values="MyNamespace;global::;Lucene.Net;" />
+    <MatrixOption Include="ValueListBuilder_Namespace" Values="MyNamespace;global::;Lucene.Net;" />
+    <MatrixOption Include="ValueListBuilder_IncludeAsMemoryMethods" Values="true;false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -66,6 +67,8 @@
       <DefineConstants Condition=" '$(_EffectiveNamespace)' == 'MyNamespace' ">$(DefineConstants);FEATURE_NAMESPACE_MYNAMESPACE</DefineConstants>
       <DefineConstants Condition=" '$(_EffectiveNamespace)' == 'Lucene.Net' ">$(DefineConstants);FEATURE_NAMESPACE_LUCENENET</DefineConstants>
       <DefineConstants Condition=" '$(_EffectiveNamespace)' == '' Or '$(_EffectiveNamespace.ToLower())' == 'global::' ">$(DefineConstants);FEATURE_NAMESPACE_GLOBAL</DefineConstants>
+
+      <DefineConstants Condition=" '$(ValueListBuilder_IncludeAsMemoryMethods.ToLower())' == 'true' ">$(DefineConstants);FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS</DefineConstants>
     </PropertyGroup>
 
   </Target>

@@ -1,4 +1,5 @@
-﻿using SpanTools.Builders;
+﻿using Microsoft.CodeAnalysis;
+using SpanTools.Builders;
 using System.Text;
 
 namespace SpanTools
@@ -9,12 +10,14 @@ namespace SpanTools
         {
             var sb = new StringBuilder();
             var cb = new CodeBuilder(sb);
+            var valueListBuilderAccessibility = Accessibility.Internal;
 
             ValueListBuilderBuilder.GenerateImports(cb);
             cb.WriteLine("#nullable enable");
             cb.WriteLine();
             WriteNamespace(cb, options);
-            ValueListBuilderBuilder.GenerateType(cb);
+            cb.WriteLine();
+            ValueListBuilderBuilder.GenerateType(cb, valueListBuilderAccessibility, options.IncludeAsMemory);
 
             return sb.ToString();
         }

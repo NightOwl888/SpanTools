@@ -101,9 +101,22 @@ namespace SpanTools
                         options.Namespace = value.ToString();
                     }
                 }
+                else if (key.Equals("ValueListBuilder_IncludeAsMemoryMethods".AsSpan(), StringComparison.OrdinalIgnoreCase))
+                {
+                    options.IncludeAsMemory = IsTrue(value, options.IncludeAsMemory);
+                }
             }
 
             return options;
+        }
+
+        private static bool IsTrue(ReadOnlySpan<char> value, bool defaultValue)
+        {
+            bool result = value.Equals("true".AsSpan(), StringComparison.OrdinalIgnoreCase);
+            if (result)
+                return result;
+            else
+                return defaultValue;
         }
     }
 }

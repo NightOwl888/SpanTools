@@ -42,6 +42,7 @@ namespace SpanTools.Generator.Tests
                 Assert.True(output.Capacity > previousCapacity);
             }
 
+#if FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS
             {
                 var output = new ValueListBuilder<T>(256);
                 try
@@ -81,8 +82,10 @@ namespace SpanTools.Generator.Tests
                     output.Dispose();
                 }
             }
+#endif
         }
 
+#if FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS
         [Fact]
         public void AdvanceZero()
         {
@@ -105,6 +108,7 @@ namespace SpanTools.Generator.Tests
                 output.Dispose();
             }
         }
+#endif
 
         //[Fact]
         //public void InvalidAdvance()
@@ -192,6 +196,8 @@ namespace SpanTools.Generator.Tests
             }
         }
 
+#if FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS
+
         [Fact]
         public void GetMemory_DefaultCtor()
         {
@@ -266,26 +272,30 @@ namespace SpanTools.Generator.Tests
             }
         }
 
-        //// NOTE: InvalidAdvance_Large test is constrained to run on Windows and MacOSX because it causes
-        ////       problems on Linux due to the way deferred memory allocation works. On Linux, the allocation can
-        ////       succeed even if there is not enough memory but then the test may get killed by the OOM killer at the
-        ////       time the memory is accessed which triggers the full memory allocation.
-        //[PlatformSpecific(TestPlatforms.Windows | TestPlatforms.OSX)]
-        //[ConditionalFact(typeof(Environment), nameof(Environment.Is64BitProcess))]
-        //[OuterLoop]
-        //public void InvalidAdvance_Large()
-        //{
-        //    try
-        //    {
-        //        {
-        //            using var output = new ValueListBuilder<T>(2_000_000_000);
-        //            WriteData(output, 1_000);
-        //            Assert.Throws<InvalidOperationException>(() => output.Advance(int.MaxValue));
-        //            Assert.Throws<InvalidOperationException>(() => output.Advance(2_000_000_000 - 1_000 + 1));
-        //        }
-        //    }
-        //    catch (OutOfMemoryException) { }
-        //}
+#endif
+
+//// NOTE: InvalidAdvance_Large test is constrained to run on Windows and MacOSX because it causes
+////       problems on Linux due to the way deferred memory allocation works. On Linux, the allocation can
+////       succeed even if there is not enough memory but then the test may get killed by the OOM killer at the
+////       time the memory is accessed which triggers the full memory allocation.
+//[PlatformSpecific(TestPlatforms.Windows | TestPlatforms.OSX)]
+//[ConditionalFact(typeof(Environment), nameof(Environment.Is64BitProcess))]
+//[OuterLoop]
+//public void InvalidAdvance_Large()
+//{
+//    try
+//    {
+//        {
+//            using var output = new ValueListBuilder<T>(2_000_000_000);
+//            WriteData(output, 1_000);
+//            Assert.Throws<InvalidOperationException>(() => output.Advance(int.MaxValue));
+//            Assert.Throws<InvalidOperationException>(() => output.Advance(2_000_000_000 - 1_000 + 1));
+//        }
+//    }
+//    catch (OutOfMemoryException) { }
+//}
+
+#if FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS
 
         [Fact]
         public void GetMemoryAndSpan()
@@ -344,6 +354,8 @@ namespace SpanTools.Generator.Tests
                 }
             }
         }
+
+#endif
 
         [Fact]
         public void GetSpanShouldAtleastDoubleWhenGrowing()
@@ -410,6 +422,8 @@ namespace SpanTools.Generator.Tests
         //    }
         //}
 
+#if FEATURE_VALUELISTBUILDER_INCLUDEASMEMORYMETHODS
+
         [Fact]
         public void MultipleCallsToGetSpan()
         {
@@ -440,6 +454,8 @@ namespace SpanTools.Generator.Tests
                 pinnedArray.Free();
             }
         }
+
+#endif
 
 
         internal abstract void WriteData(ref ValueListBuilder<T> bufferWriter, int numBytes);

@@ -11,7 +11,7 @@ namespace SpanTools.Builders
             cb.WriteLine("using System.Runtime.CompilerServices;");
         }
 
-        public static void GenerateType(CodeBuilder cb, Accessibility accessibility = Accessibility.Internal)
+        public static void GenerateType(CodeBuilder cb, Accessibility accessibility = Accessibility.Internal, bool includeAsMemoryMethods = false)
         {
             cb.WriteLine($"{AccessibilityHelper.FormatAccessibility(accessibility)} ref partial struct ValueListBuilder<T>");
             cb.WriteLine("{");
@@ -95,84 +95,87 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
-                cb.WriteLine("/// <summary>");
-                cb.WriteLine("/// Returns a <see cref=\"Memory{T}\"/> to write to that is at least the requested size");
-                cb.WriteLine("/// (specified by <paramref name=\"sizeHint\"/>).");
-                cb.WriteLine("/// </summary>");
-                cb.WriteLine("/// <param name=\"sizeHint\">The minimum length of the returned <see cref=\"Memory{T}\"/>.");
-                cb.WriteLine("/// If 0, a non-empty buffer is returned.</param>");
-                cb.WriteLine("/// <returns>A <see cref=\"Memory{T}\"/> of at least the size <paramref name=\"sizeHint\"/>.");
-                cb.WriteLine("/// If <paramref name=\"sizeHint\"/> is 0, returns a non-empty buffer.</returns>");
-                cb.WriteLine("/// <exception cref=\"ArgumentOutOfRangeException\"><paramref name=\"sizeHint\"/> is less than zero.</exception>");
-                cb.WriteLine("/// <remarks>");
-                cb.WriteLine("/// This method is only safe to use if the <see cref=\"ValueListBuilder{T}\"/> was constructed using the");
-                cb.WriteLine("/// the <see cref=\"ValueListBuilder(int)\"/> constructor that takes an initial capacity.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// The capacity is adjusted as needed.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// This method never returns <see cref=\"Memory{T}.Empty\"/>.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// The returned <see cref=\"Memory{T}\"/> allows writing elements directly to the buffer of");
-                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/>. This can be used for more complex and low-level business");
-                cb.WriteLine("/// logic to be applied when either the number of elements is unknown or the number of separate");
-                cb.WriteLine("/// operations would be prohibitively costly.");
-                cb.WriteLine("/// <para/>");
-                cb.WriteLine("/// <paramref name=\"sizeHint\"/> range checks are performed using <see cref=\"Debug.Assert(bool)\"/>.");
-                cb.WriteLine("/// </remarks>");
-                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
-                cb.WriteLine("public Memory<T> GetMemory(int sizeHint = 0)");
-                cb.WriteLine("{");
-                cb.IndentBlock(() =>
+                if (includeAsMemoryMethods)
                 {
-                    cb.WriteLine("Debug.Assert(sizeHint >= 0);");
-                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
-                    cb.WriteLine();
-                    cb.WriteLine("int pos = _pos;");
-                    cb.WriteLine("int availableCapacity = _span.Length - pos;");
-                    cb.WriteLine("Span<T> span = _span;");
-                    cb.WriteLine();
-                    cb.WriteLine("if (sizeHint == 0)");
+                    cb.WriteLine("/// <summary>");
+                    cb.WriteLine("/// Returns a <see cref=\"Memory{T}\"/> to write to that is at least the requested size");
+                    cb.WriteLine("/// (specified by <paramref name=\"sizeHint\"/>).");
+                    cb.WriteLine("/// </summary>");
+                    cb.WriteLine("/// <param name=\"sizeHint\">The minimum length of the returned <see cref=\"Memory{T}\"/>.");
+                    cb.WriteLine("/// If 0, a non-empty buffer is returned.</param>");
+                    cb.WriteLine("/// <returns>A <see cref=\"Memory{T}\"/> of at least the size <paramref name=\"sizeHint\"/>.");
+                    cb.WriteLine("/// If <paramref name=\"sizeHint\"/> is 0, returns a non-empty buffer.</returns>");
+                    cb.WriteLine("/// <exception cref=\"ArgumentOutOfRangeException\"><paramref name=\"sizeHint\"/> is less than zero.</exception>");
+                    cb.WriteLine("/// <remarks>");
+                    cb.WriteLine("/// This method is only safe to use if the <see cref=\"ValueListBuilder{T}\"/> was constructed using the");
+                    cb.WriteLine("/// the <see cref=\"ValueListBuilder(int)\"/> constructor that takes an initial capacity.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// The capacity is adjusted as needed.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// This method never returns <see cref=\"Memory{T}.Empty\"/>.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// The returned <see cref=\"Memory{T}\"/> allows writing elements directly to the buffer of");
+                    cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/>. This can be used for more complex and low-level business");
+                    cb.WriteLine("/// logic to be applied when either the number of elements is unknown or the number of separate");
+                    cb.WriteLine("/// operations would be prohibitively costly.");
+                    cb.WriteLine("/// <para/>");
+                    cb.WriteLine("/// <paramref name=\"sizeHint\"/> range checks are performed using <see cref=\"Debug.Assert(bool)\"/>.");
+                    cb.WriteLine("/// </remarks>");
+                    cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                    cb.WriteLine("public Memory<T> GetMemory(int sizeHint = 0)");
                     cb.WriteLine("{");
                     cb.IndentBlock(() =>
                     {
-                        cb.WriteLine("if (availableCapacity == 0)");
+                        cb.WriteLine("Debug.Assert(sizeHint >= 0);");
+                        cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                        cb.WriteLine();
+                        cb.WriteLine("int pos = _pos;");
+                        cb.WriteLine("int availableCapacity = _span.Length - pos;");
+                        cb.WriteLine("Span<T> span = _span;");
+                        cb.WriteLine();
+                        cb.WriteLine("if (sizeHint == 0)");
+                        cb.WriteLine("{");
                         cb.IndentBlock(() =>
                         {
-                            cb.WriteLine("sizeHint = 1;");
+                            cb.WriteLine("if (availableCapacity == 0)");
+                            cb.IndentBlock(() =>
+                            {
+                                cb.WriteLine("sizeHint = 1;");
+                            });
+                            cb.WriteLine("else");
+                            cb.IndentBlock(() =>
+                            {
+                                cb.WriteLine("sizeHint = availableCapacity;");
+                            });
                         });
-                        cb.WriteLine("else");
+                        cb.WriteLine("}");
+                        cb.WriteLine("if (sizeHint > availableCapacity)");
                         cb.IndentBlock(() =>
                         {
-                            cb.WriteLine("sizeHint = availableCapacity;");
+                            cb.WriteLine("return GetMemoryWithGrow(sizeHint);");
                         });
+                        cb.WriteLine();
+                        cb.WriteLine("return new Memory<T>(_arrayFromPool, pos, _span.Length - pos);");
                     });
                     cb.WriteLine("}");
-                    cb.WriteLine("if (sizeHint > availableCapacity)");
+                    cb.WriteLine();
+                    cb.WriteLine("[MethodImpl(MethodImplOptions.NoInlining)]");
+                    cb.WriteLine("private Memory<T> GetMemoryWithGrow(int sizeHint)");
+                    cb.WriteLine("{");
                     cb.IndentBlock(() =>
                     {
-                        cb.WriteLine("return GetMemoryWithGrow(sizeHint);");
+                        cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
+                        cb.WriteLine("Debug.Assert(sizeHint > 0);");
+                        cb.WriteLine();
+                        cb.WriteLine("int pos = _pos;");
+                        cb.WriteLine();
+                        cb.WriteLine("Grow(sizeHint);");
+                        cb.WriteLine();
+                        cb.WriteLine("return new Memory<T>(_arrayFromPool, pos, _arrayFromPool!.Length - pos);");
                     });
+                    cb.WriteLine("}");
                     cb.WriteLine();
-                    cb.WriteLine("return new Memory<T>(_arrayFromPool, pos, _span.Length - pos);");
-                });
-                cb.WriteLine("}");
-                cb.WriteLine();
-                cb.WriteLine("[MethodImpl(MethodImplOptions.NoInlining)]");
-                cb.WriteLine("private Memory<T> GetMemoryWithGrow(int sizeHint)");
-                cb.WriteLine("{");
-                cb.IndentBlock(() =>
-                {
-                    cb.WriteLine("Debug.Assert(_arrayFromPool != null, \"ValueListBuilder<T> must be constructed using ValueListBuilder(int) to use as memory.\");");
-                    cb.WriteLine("Debug.Assert(sizeHint > 0);");
-                    cb.WriteLine();
-                    cb.WriteLine("int pos = _pos;");
-                    cb.WriteLine();
-                    cb.WriteLine("Grow(sizeHint);");
-                    cb.WriteLine();
-                    cb.WriteLine("return new Memory<T>(_arrayFromPool, pos, _arrayFromPool!.Length - pos);");
-                });
-                cb.WriteLine("}");
-                cb.WriteLine();
+                }
                 cb.WriteLine("/// <summary>");
                 cb.WriteLine("/// Notifies the <see cref=\"ValueListBuilder{T}\"/> that <paramref name=\"count\"/> items were");
                 cb.WriteLine("/// written to the output <see cref=\"Span{T}\"/> of a prior call to <see cref=\"GetSpan(int)\"/>");
