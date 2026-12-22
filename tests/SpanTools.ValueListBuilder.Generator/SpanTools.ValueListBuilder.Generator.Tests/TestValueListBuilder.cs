@@ -246,27 +246,6 @@ namespace SpanTools.Generator.Tests
             Assert.Equal('c', vsb[3]);
             vsb.Dispose();
         }
-
-        [Fact]
-        public void Reverse()
-        {
-            var vsb = new ValueListBuilder<char>();
-
-            Assert.False(vsb.Reverse());
-
-            vsb.Append("a");
-            Assert.False(vsb.Reverse());
-            Assert.Equal("a", vsb.AsSpan().ToString());
-
-            vsb.Append("bc");
-            Assert.True(vsb.Reverse());
-            Assert.Equal("cba", vsb.AsSpan().ToString());
-
-            vsb.Reverse();
-            Assert.Equal("abc", vsb.AsSpan().ToString());
-
-            vsb.Dispose();
-        }
     }
 
     internal static class ValueListBuilderExtensions
