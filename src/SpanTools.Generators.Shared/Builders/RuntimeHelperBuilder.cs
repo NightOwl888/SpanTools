@@ -44,7 +44,7 @@ namespace SpanTools.Builders
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
-                    cb.WriteLine("public static bool Value = LoadValue();");
+                    cb.WriteLine("public static readonly bool Value = LoadValue();");
                     cb.WriteLine();
                     cb.WriteLine("private static bool LoadValue()");
                     cb.WriteLine("{");
