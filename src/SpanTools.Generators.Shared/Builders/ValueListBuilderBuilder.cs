@@ -9,6 +9,7 @@ namespace SpanTools.Builders
             cb.WriteLine("using System;");
             cb.WriteLine("using System.Buffers;");
             cb.WriteLine("using System.Collections.Generic;");
+            cb.WriteLine("using System.ComponentModel;");
             cb.WriteLine("using System.Diagnostics;");
             cb.WriteLine("using System.Runtime.CompilerServices;");
         }
@@ -89,11 +90,22 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
+                cb.WriteLine("// For compatibility with the BCL version");
+                cb.WriteLine("[EditorBrowsable(EditorBrowsableState.Never)]");
+                cb.WriteLine("public int Length");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("get => _pos;");
+                    cb.WriteLine("set => Count = value;");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
                 cb.WriteLine("/// <summary>");
-                cb.WriteLine("/// Gets or sets the length of this builder.");
+                cb.WriteLine("/// Gets or sets the length of this instance.");
                 cb.WriteLine("/// </summary>");
                 cb.WriteLine("/// <value>The length of this instance.</value>");
-                cb.WriteLine("public int Length");
+                cb.WriteLine("public int Count");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
@@ -104,6 +116,14 @@ namespace SpanTools.Builders
                     {
                         cb.WriteLine("Debug.Assert(value >= 0);");
                         cb.WriteLine("Debug.Assert(value <= _span.Length);");
+                        cb.WriteLine("// Release any reference tpes so they can go out of scope");
+                        cb.WriteLine("if (value < _pos && RuntimeHelper.IsReferenceOrContainsReferences<T>())");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            cb.WriteLine("_span.Slice(value, _pos - value).Clear();");
+                        });
+                        cb.WriteLine("}");
                         cb.WriteLine("_pos = value;");
                     });
                     cb.WriteLine("}");
@@ -139,8 +159,28 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
+                cb.WriteLine("// For compatibility with the BCL version");
+                cb.WriteLine("[EditorBrowsable(EditorBrowsableState.Never)]");
                 cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
-                cb.WriteLine("public void Append(T item)");
+                cb.WriteLine("public void Append(T item) => Add(item);");
+                cb.WriteLine();
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Adds an object to the end of the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"item\">The object to be added to the end of the");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/>. The value can be <c>null</c> for");
+                cb.WriteLine("/// reference types.</param>");
+                cb.WriteLine("/// <remarks>");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/> accepts <c>null</c> as a valid value for reference types");
+                cb.WriteLine("/// and allows duplicate elements.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If the new <see cref=\"Count\"/> (the current <see cref=\"Count\"/> plus the length of the source span) will be");
+                cb.WriteLine("/// greater than <see cref=\"Capacity\"/>, the capacity of the <see cref=\"ValueListBuilder{T}\"/> is increased by");
+                cb.WriteLine("/// automatically reallocating the internal array from the shared array pool to accommodate the new elements,");
+                cb.WriteLine("/// and the existing elements are copied to the new array before the new elements are added.");
+                cb.WriteLine("/// </remarks>");
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("public void Add(T item)");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
@@ -166,8 +206,32 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
+
+
+                cb.WriteLine("// For compatibility with the BCL version");
+                cb.WriteLine("[EditorBrowsable(EditorBrowsableState.Never)]");
                 cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
-                cb.WriteLine("public void Append(scoped ReadOnlySpan<T> source)");
+                cb.WriteLine("public void Append(scoped ReadOnlySpan<T> source) => AddRange(source);");
+                cb.WriteLine();
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Adds the elements of the specified span to the end of the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"source\">The read-only span whose elements should be added to the end of the");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/>. The span may contain elements that are <c>null</c>");
+                cb.WriteLine("/// if type <typeparamref name=\"T\"/> is a reference type.</param>");
+                cb.WriteLine("/// <remarks>");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/> accepts <c>null</c> as a valid value for reference types");
+                cb.WriteLine("/// and allows duplicate elements.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If the new <see cref=\"Count\"/> (the current <see cref=\"Count\"/> plus the length of the source span) will be");
+                cb.WriteLine("/// greater than <see cref=\"Capacity\"/>, the capacity of the <see cref=\"ValueListBuilder{T}\"/> is increased by");
+                cb.WriteLine("/// automatically reallocating the internal array from the shared array pool to accommodate the new elements,");
+                cb.WriteLine("/// and the existing elements are copied to the new array before the new elements are added.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// The order of the elements in the source is preserved in the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </remarks>");
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("public void AddRange(scoped ReadOnlySpan<T> source)");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
@@ -209,23 +273,225 @@ namespace SpanTools.Builders
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
-                cb.WriteLine("public void Insert(int index, scoped ReadOnlySpan<T> source)");
+
+
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Inserts an element into the <see cref=\"ValueListBuilder{T}\"/> at the specified index.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"index\">The zero-based index at which <paramref name=\"item\"/> should be inserted.</param>");
+                cb.WriteLine("/// <param name=\"item\">The object to insert. The value can be <c>null</c> for reference types.</param>");
+                cb.WriteLine("/// <exception cref=\"ArgumentOutOfRangeException\">");
+                cb.WriteLine("/// <paramref name=\"index\"/> is less than 0.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// -or-");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// <paramref name=\"index\"/> is greater than <see cref=\"Count\"/>.");
+                cb.WriteLine("/// </exception>");
+                cb.WriteLine("/// <remarks>");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/> accepts <c>null</c> as a valid value for reference types");
+                cb.WriteLine("/// and allows duplicate elements.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If the new <see cref=\"Count\"/> (the current <see cref=\"Count\"/> plus the length of the source span) will be");
+                cb.WriteLine("/// greater than <see cref=\"Capacity\"/>, the capacity of the <see cref=\"ValueListBuilder{T}\"/> is increased by");
+                cb.WriteLine("/// automatically reallocating the internal array from the shared array pool to accommodate the new elements,");
+                cb.WriteLine("/// and the existing elements are copied to the new array before the new elements are added.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If <paramref name=\"index\"/> is equal to <see cref=\"Count\"/>, the elements are added to the");
+                cb.WriteLine("/// end of the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </remarks>");
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("public void Insert(int index, T item)");
                 cb.WriteLine("{");
                 cb.IndentBlock(() =>
                 {
-                    cb.WriteLine("Debug.Assert(index == 0, \"Implementation currently only supports index == 0\");");
+                    cb.WriteLine("if ((uint)index > (uint)_pos)");
+                    cb.WriteLine("throw new ArgumentOutOfRangeException(nameof(index));");
                     cb.WriteLine();
-                    cb.WriteLine("if ((uint)(_pos + source.Length) > (uint)_span.Length)");
+                    cb.WriteLine("MakeRoom(index, 1);");
+                    cb.WriteLine("_span[index] = item;");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("// For compatibility with the BCL version");
+                cb.WriteLine("[EditorBrowsable(EditorBrowsableState.Never)]");
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("public void Insert(int index, scoped ReadOnlySpan<T> source) => InsertRange(index, source);");
+                cb.WriteLine();
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Inserts the elements of a span into the <see cref=\"ValueListBuilder{T}\"/> at the specified index.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"index\">The zero-based index at which the new elements should be inserted.</param>");
+                cb.WriteLine("/// <param name=\"source\">The read-only span whose elements should be inserted into the");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/>. The span can contain elements that are <c>null</c> if");
+                cb.WriteLine("/// type <typeparamref name=\"T\"/> is a reference type.</param>");
+                cb.WriteLine("/// <exception cref=\"ArgumentOutOfRangeException\">");
+                cb.WriteLine("/// <paramref name=\"index\"/> is less than 0.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// -or-");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// <paramref name=\"index\"/> is greater than <see cref=\"Count\"/>.");
+                cb.WriteLine("/// </exception>");
+                cb.WriteLine("/// <remarks>");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/> accepts <c>null</c> as a valid value for reference types");
+                cb.WriteLine("/// and allows duplicate elements.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If the new <see cref=\"Count\"/> (the current <see cref=\"Count\"/> plus the length of the source span) will be");
+                cb.WriteLine("/// greater than <see cref=\"Capacity\"/>, the capacity of the <see cref=\"ValueListBuilder{T}\"/> is increased by");
+                cb.WriteLine("/// automatically reallocating the internal array from the shared array pool to accommodate the new elements,");
+                cb.WriteLine("/// and the existing elements are copied to the new array before the new elements are added.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If <paramref name=\"index\"/> is equal to <see cref=\"Count\"/>, the elements are added to the");
+                cb.WriteLine("/// end of the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// The order of the elements in the source is preserved in the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </remarks>");
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("public void InsertRange(int index, scoped ReadOnlySpan<T> source)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("if ((uint)index > (uint)_pos)");
+                    cb.WriteLine("throw new ArgumentOutOfRangeException(nameof(index));");
+                    cb.WriteLine();
+                    cb.WriteLine("if (source.IsEmpty)");
+                    cb.WriteLine("return;");
+                    cb.WriteLine();
+                    cb.WriteLine("if (_span.Overlaps(source, out int sourceOffset))");
                     cb.WriteLine("{");
                     cb.IndentBlock(() =>
                     {
-                        cb.WriteLine("Grow(source.Length);");
+                        cb.WriteLine("InsertOverlapping(index, sourceOffset, source.Length);");
+                        cb.WriteLine("return;");
                     });
                     cb.WriteLine("}");
                     cb.WriteLine();
-                    cb.WriteLine("_span.Slice(0, _pos).CopyTo(_span.Slice(source.Length));");
-                    cb.WriteLine("source.CopyTo(_span);");
-                    cb.WriteLine("_pos += source.Length;");
+                    cb.WriteLine("InsertCore(index, source);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("private void InsertCore(int index, scoped ReadOnlySpan<T> source)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("if (source.IsEmpty)");
+                    cb.WriteLine("return;");
+                    cb.WriteLine();
+                    cb.WriteLine("MakeRoom(index, source.Length);");
+                    cb.WriteLine("ReplaceInPlace(index, source);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("[MethodImpl(MethodImplOptions.NoInlining)]");
+                cb.WriteLine("private void InsertOverlapping(int index, int sourceOffset, int count)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert((uint)index <= (uint)_pos);");
+                    cb.WriteLine("Debug.Assert(count > 0);");
+                    cb.WriteLine("Debug.Assert((uint)sourceOffset <= (uint)_span.Length);");
+                    cb.WriteLine("Debug.Assert((uint)count <= (uint)(_span.Length - sourceOffset));");
+                    cb.WriteLine();
+                    cb.WriteLine("int pos = _pos;");
+                    cb.WriteLine();
+                    cb.WriteLine("bool entirelyWithinLiveBuffer =");
+                    cb.WriteLine("(uint)sourceOffset <= (uint)pos &&");
+                    cb.WriteLine("(uint)count <= (uint)(pos - sourceOffset);");
+                    cb.WriteLine();
+                    cb.WriteLine("if (entirelyWithinLiveBuffer)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("InsertFromSelfCore(index, sourceOffset, count);");
+                        cb.WriteLine("return;");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                    cb.WriteLine("InsertWithSnapshot(index, sourceOffset, count);");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("[MethodImpl(MethodImplOptions.NoInlining)]");
+                cb.WriteLine("private void InsertWithSnapshot(int index, int sourceOffset, int count)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("T[]? buffer = ArrayPool<T>.Shared.Rent(count);");
+                    cb.WriteLine("try");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("Span<T> temp = buffer.AsSpan(0, count);");
+                        cb.WriteLine("_span.Slice(sourceOffset, count).CopyTo(temp);");
+                        cb.WriteLine();
+                        cb.WriteLine("InsertCore(index, temp);");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine("finally");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("if (RuntimeHelper.IsReferenceOrContainsReferences<T>())");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            //cb.WriteLine("ArrayPool<T>.Shared.Return(buffer, count);");
+                            cb.WriteLine("// clear only up to the current position, since that's all that was used");
+                            cb.WriteLine("buffer.AsSpan(0, count).Clear();");
+                            cb.WriteLine("ArrayPool<T>.Shared.Return(buffer);");
+                        });
+                        cb.WriteLine("}");
+                        cb.WriteLine("else");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            cb.WriteLine("ArrayPool<T>.Shared.Return(buffer);");
+                        });
+                        cb.WriteLine("}");
+                    });
+                    cb.WriteLine("}");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("internal void InsertFromSelfCore(int index, int startIndex, int count)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("int pos = _pos;");
+                    cb.WriteLine();
+                    cb.WriteLine("Debug.Assert(count >= 0);");
+                    cb.WriteLine("Debug.Assert((uint)index <= (uint)pos);");
+                    cb.WriteLine("Debug.Assert((uint)startIndex <= (uint)pos);");
+                    cb.WriteLine("Debug.Assert(count <= pos - startIndex);");
+                    cb.WriteLine();
+                    cb.WriteLine("if (count == 0)");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("return;");
+                    });
+                    cb.WriteLine();
+                    cb.WriteLine("// Inserting inside the source range splits the original source");
+                    cb.WriteLine("// when MakeRoom shifts the tail. Preserve it before making room.");
+                    cb.WriteLine("if (index > startIndex && index < startIndex + count)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("InsertWithSnapshot(index, startIndex, count);");
+                        cb.WriteLine("return;");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                    cb.WriteLine("// MakeRoom is safe here because the source is identified by an");
+                    cb.WriteLine("// offset into the live portion of the builder.");
+                    cb.WriteLine("MakeRoom(index, count);");
+                    cb.WriteLine();
+                    cb.WriteLine("if (index <= startIndex)");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("startIndex += count;");
+                    });
+                    cb.WriteLine();
+                    cb.WriteLine("_span.Slice(startIndex, count).CopyTo(_span.Slice(index, count));");
                 });
                 cb.WriteLine("}");
                 cb.WriteLine();
@@ -592,7 +858,7 @@ namespace SpanTools.Builders
                 {
                     cb.WriteLine("if (comparison is null)");
                     cb.WriteLine("throw new ArgumentNullException(nameof(comparison));");
-                    cb.WriteLine(); 
+                    cb.WriteLine();
                     cb.WriteLineUnindented("#if NET5_0_OR_GREATER");
                     cb.WriteLine("_span.Slice(0, _pos).Sort(comparison);");
                     cb.WriteLineUnindented("#else");
@@ -739,31 +1005,17 @@ namespace SpanTools.Builders
                 cb.IndentBlock(() =>
                 {
                     cb.WriteLine("Debug.Assert(additionalCapacityBeyondPos > 0);");
-                    cb.WriteLine("Debug.Assert(_pos > _span.Length - additionalCapacityBeyondPos, \"Grow called incorrectly, no resize is needed.\");");
+                    cb.WriteLine("Debug.Assert(_pos > _span.Length - additionalCapacityBeyondPos,");
+                    cb.WriteLine("\"Grow called incorrectly, no resize is needed.\");");
                     cb.WriteLine();
-                    cb.WriteLine("// Double the size of the span.  If it's currently empty, default to size 4,");
-                    cb.WriteLine("// although it'll be increased in Rent to the pool's minimum bucket size.");
-                    cb.WriteLine("int nextCapacity = Math.Max(_span.Length != 0 ? _span.Length * 2 : 4, _pos + additionalCapacityBeyondPos);");
+                    cb.WriteLine("int newCapacity = CalculateNewArrayLength(additionalCapacityBeyondPos);");
                     cb.WriteLine();
-                    cb.WriteLine("// If the computed doubled capacity exceeds the possible length of an array, then we");
-                    cb.WriteLine("// want to downgrade to either the maximum array length if that's large enough to hold");
-                    cb.WriteLine("// an additional item, or the current length + 1 if it's larger than the max length, in");
-                    cb.WriteLine("// which case it'll result in an OOM when calling Rent below.  In the exceedingly rare");
-                    cb.WriteLine("// case where _span.Length is already int.MaxValue (in which case it couldn't be a managed");
-                    cb.WriteLine("// array), just use that same value again and let it OOM in Rent as well.");
-                    cb.WriteLine("if ((uint)nextCapacity > Arrays.MaxArrayLength)");
-                    cb.WriteLine("{");
-                    cb.IndentBlock(() =>
-                    {
-                        cb.WriteLine("nextCapacity = Math.Max(Math.Max(_span.Length + 1, Arrays.MaxArrayLength), _span.Length);");
-                    });
-                    cb.WriteLine("}");
-                    cb.WriteLine();
-                    cb.WriteLine("T[] array = ArrayPool<T>.Shared.Rent(nextCapacity);");
+                    cb.WriteLine("T[] array = ArrayPool<T>.Shared.Rent(newCapacity);");
                     cb.WriteLine("_span.CopyTo(array);");
                     cb.WriteLine();
                     cb.WriteLine("T[]? toReturn = _arrayFromPool;");
                     cb.WriteLine("_span = _arrayFromPool = array;");
+                    cb.WriteLine();
                     cb.WriteLine("if (toReturn != null)");
                     cb.WriteLine("{");
                     cb.IndentBlock(() =>
@@ -787,6 +1039,149 @@ namespace SpanTools.Builders
                         cb.WriteLine("}");
                     });
                     cb.WriteLine("}");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Creates a gap at a logical index with the specified count,");
+                cb.WriteLine("/// allocating a new buffer if necessary.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"index\">The logical index in this builder.</param>");
+                cb.WriteLine("/// <param name=\"count\">The number of elements in the gap.</param>");
+                cb.WriteLine("private void MakeRoom(int index, int count)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert(count > 0);");
+                    cb.WriteLine("Debug.Assert((uint)index <= (uint)_pos);");
+                    cb.WriteLine();
+                    cb.WriteLine("int pos = _pos;");
+                    cb.WriteLine("Span<T> span = _span;");
+                    cb.WriteLine();
+                    cb.WriteLine("// Ensure the requested capacity is representable.");
+                    cb.WriteLine("if (count > int.MaxValue - pos)");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("throw new OutOfMemoryException();");
+                    });
+                    cb.WriteLine();
+                    cb.WriteLine("int requiredCapacity = pos + count;");
+                    cb.WriteLine();
+                    cb.WriteLine("// There is enough room in the current buffer. Shift the tail");
+                    cb.WriteLine("// to the right, leaving a gap at the requested index.");
+                    cb.WriteLine("if (requiredCapacity <= span.Length)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("span.Slice(index, pos - index).CopyTo(span.Slice(index + count));");
+                        cb.WriteLine();
+                        cb.WriteLine("_pos = requiredCapacity;");
+                        cb.WriteLine("return;");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                    cb.WriteLine("// Allocate a replacement buffer with enough capacity.");
+                    cb.WriteLine("int newCapacity = CalculateNewArrayLength(count);");
+                    cb.WriteLine("T[] newArray = ArrayPool<T>.Shared.Rent(newCapacity);");
+                    cb.WriteLine();
+                    cb.WriteLine("// Copy the head to its original position.");
+                    cb.WriteLine("if (index > 0)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("span.Slice(0, index).CopyTo(newArray);");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                    cb.WriteLine("// Copy the tail after the gap.");
+                    cb.WriteLine("int tailCount = pos - index;");
+                    cb.WriteLine("if (tailCount > 0)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("span.Slice(index, tailCount).CopyTo(newArray.AsSpan(index + count));");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                    cb.WriteLine("// Replace the backing storage.");
+                    cb.WriteLine("T[]? toReturn = _arrayFromPool;");
+                    cb.WriteLine("_span = _arrayFromPool = newArray;");
+                    cb.WriteLine("_pos = requiredCapacity;");
+                    cb.WriteLine();
+                    cb.WriteLine("if (toReturn != null)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("if (RuntimeHelper.IsReferenceOrContainsReferences<T>())");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            //cb.WriteLine("ArrayPool<T>.Shared.Return(toReturn, pos);");
+                            cb.WriteLine("// clear only up to the current position, since that's all that was used");
+                            cb.WriteLine("toReturn.AsSpan(0, pos).Clear();");
+                            cb.WriteLine("ArrayPool<T>.Shared.Return(toReturn);");
+                        });
+                        cb.WriteLine("}");
+                        cb.WriteLine("else");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            cb.WriteLine("ArrayPool<T>.Shared.Return(toReturn);");
+                        });
+                        cb.WriteLine("}");
+                    });
+                    cb.WriteLine("}");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("[MethodImpl(MethodImplOptions.AggressiveInlining)]");
+                cb.WriteLine("private void ReplaceInPlace(int index, scoped ReadOnlySpan<T> source)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("if (!source.IsEmpty)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("source.CopyTo(_span.Slice(index, source.Length));");
+                    });
+                    cb.WriteLine("}");
+                });
+                cb.WriteLine("}");
+                cb.WriteLine();
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Calculates the preferred capacity for the internal buffer, either by");
+                cb.WriteLine("/// doubling its current size or by adding the requested capacity to the");
+                cb.WriteLine("/// current position, whichever is greater.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"additionalCapacityBeyondPos\">");
+                cb.WriteLine("/// Number of elements requested beyond the current position.");
+                cb.WriteLine("/// </param>");
+                cb.WriteLine("private int CalculateNewArrayLength(int additionalCapacityBeyondPos)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("Debug.Assert(additionalCapacityBeyondPos > 0);");
+                    cb.WriteLine();
+                    cb.WriteLine("// Double the size of the span.  If it's currently empty, default to size 4,");
+                    cb.WriteLine("// although it'll be increased in Rent to the pool's minimum bucket size.");
+                    cb.WriteLine("int nextCapacity = Math.Max(_span.Length != 0 ? _span.Length * 2 : 4, _pos + additionalCapacityBeyondPos);");
+                    cb.WriteLine();
+                    cb.WriteLine("// If the computed doubled capacity exceeds the possible length of an array, then we");
+                    cb.WriteLine("// want to downgrade to either the maximum array length if that's large enough to hold");
+                    cb.WriteLine("// an additional item, or the current length + 1 if it's larger than the max length, in");
+                    cb.WriteLine("// which case it'll result in an OOM when calling Rent below.  In the exceedingly rare");
+                    cb.WriteLine("// case where _span.Length is already int.MaxValue (in which case it couldn't be a managed");
+                    cb.WriteLine("// array), just use that same value again and let it OOM in Rent as well.");
+                    cb.WriteLine("if ((uint)nextCapacity > Arrays.MaxArrayLength)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("nextCapacity = Math.Max(Math.Max(_span.Length + 1, Arrays.MaxArrayLength), _span.Length);");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine();
+                    cb.WriteLine("return nextCapacity;");
                 });
                 cb.WriteLine("}");
             });
