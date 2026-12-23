@@ -50,13 +50,6 @@ namespace SpanTools.Generator.Tests
             {
                 list.Dispose();
             }
-            //List<T> list = GenericListFactory(count);
-            //IComparer<T> comparer = Comparer<T>.Default;
-            //list.Sort();
-            //Assert.All(Enumerable.Range(0, count - 2), i =>
-            //{
-            //    Assert.True(comparer.Compare(list[i], list[i + 1]) < 0);
-            //});
         }
 
         internal virtual void Test_Sort_WithoutDuplicates(ref ValueListBuilder<T> list, int count)
@@ -83,15 +76,6 @@ namespace SpanTools.Generator.Tests
             {
                 list.Dispose();
             }
-
-            //List<T> list = GenericListFactory(count);
-            //list.Add(list[0]);
-            //SCG.IComparer<T> comparer = Comparer<T>.Default;
-            //list.Sort();
-            //Assert.All(Enumerable.Range(0, count - 2), i =>
-            //{
-            //    Assert.True(comparer.Compare(list[i], list[i + 1]) <= 0);
-            //});
         }
 
         internal virtual void Test_Sort_WithDuplicates(ref ValueListBuilder<T> list, int count)
@@ -123,14 +107,6 @@ namespace SpanTools.Generator.Tests
             {
                 list.Dispose();
             }
-
-            //List<T> list = GenericListFactory(count);
-            //SCG.IComparer<T> comparer = GetIComparer();
-            //list.Sort(comparer);
-            //Assert.All(Enumerable.Range(0, count - 2), i =>
-            //{
-            //    Assert.True(comparer.Compare(list[i], list[i + 1]) < 0);
-            //});
         }
 
         internal virtual void Test_Sort_IComparer_WithoutDuplicates(ref ValueListBuilder<T> list, int count)
@@ -157,15 +133,6 @@ namespace SpanTools.Generator.Tests
             {
                 list.Dispose();
             }
-
-            //List<T> list = GenericListFactory(count);
-            //list.Add(list[0]);
-            //SCG.IComparer<T> comparer = GetIComparer();
-            //list.Sort(comparer);
-            //Assert.All(Enumerable.Range(0, count - 2), i =>
-            //{
-            //    Assert.True(comparer.Compare(list[i], list[i + 1]) <= 0);
-            //});
         }
 
         internal virtual void Test_Sort_IComparer_WithDuplicates(ref ValueListBuilder<T> list, int count)
@@ -197,15 +164,6 @@ namespace SpanTools.Generator.Tests
             {
                 list.Dispose();
             }
-
-            //List<T> list = GenericListFactory(count);
-            //SCG.IComparer<T> iComparer = GetIComparer();
-            //Comparison<T> comparer = ((T first, T second) => { return iComparer.Compare(first, second); });
-            //list.Sort(comparer);
-            //Assert.All(Enumerable.Range(0, count - 2), i =>
-            //{
-            //    Assert.True(iComparer.Compare(list[i], list[i + 1]) < 0);
-            //});
         }
 
         internal virtual void Test_Sort_Comparison_WithoutDuplicates(ref ValueListBuilder<T> list, int count)
@@ -233,16 +191,6 @@ namespace SpanTools.Generator.Tests
             {
                 list.Dispose();
             }
-
-            //List<T> list = GenericListFactory(count);
-            //list.Add(list[0]);
-            //SCG.IComparer<T> iComparer = GetIComparer();
-            //Comparison<T> comparer = ((T first, T second) => { return iComparer.Compare(first, second); });
-            //list.Sort(comparer);
-            //Assert.All(Enumerable.Range(0, count - 2), i =>
-            //{
-            //    Assert.True(iComparer.Compare(list[i], list[i + 1]) <= 0);
-            //});
         }
 
         internal virtual void Test_Sort_Comparison_WithDuplicates(ref ValueListBuilder<T> list, int count)
@@ -267,82 +215,31 @@ namespace SpanTools.Generator.Tests
         public void Sort_intintIComparer_WithoutDuplicates(int count)
         {
             var unsortedList = new ValueListBuilder<T>(count);
+            var list = new ValueListBuilder<T>(count);
             try
             {
-                WriteData(ref unsortedList, count);
-                IComparer<T> comparer = GetIComparer();
-                for (int startIndex = 0; startIndex < count - 2; startIndex++)
-                    for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-                    {
-                        var list = new ValueListBuilder<T>(count);
-                        try
-                        {
-                            for (int i = 0; i < count; i++)
-                                list.Append(unsortedList[i]);
-                            Test_Sort_intintIComparer_WithoutDuplicates(ref list, startIndex, sortCount, comparer);
-                        }
-                        finally
-                        {
-                            list.Dispose();
-                        }
-                    }
+                Test_Sort_intintIComparer_WithoutDuplicates(ref unsortedList, ref list, count);
             }
             finally
             {
                 unsortedList.Dispose();
+                list.Dispose();
             }
-
-
-            //var unsortedList = new ValueListBuilder<T>(count);
-            //try
-            //{
-            //    Test_Sort_intintIComparer_WithoutDuplicates(ref list, count);
-            //}
-            //finally
-            //{
-            //    list.Dispose();
-            //}
-
-            //List<T> unsortedList = GenericListFactory(count);
-            //SCG.IComparer<T> comparer = GetIComparer();
-            //for (int startIndex = 0; startIndex < count - 2; startIndex++)
-            //    for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-            //    {
-            //        List<T> list = new List<T>(unsortedList);
-            //        list.Sort(startIndex, sortCount + 1, comparer);
-            //        for (int i = startIndex; i < sortCount; i++)
-            //            Assert.InRange(comparer.Compare(list[i], list[i + 1]), int.MinValue, 0);
-            //    }
         }
 
-        //internal virtual void Test_Sort_intintIComparer_WithoutDuplicates(ref ValueListBuilder<T> unsortedList, int count)
-        //{
-        //    IComparer<T> comparer = GetIComparer();
-        //    for (int startIndex = 0; startIndex < count - 2; startIndex++)
-        //        for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-        //        {
-        //            List<T> list = new List<T>(unsortedList.Length);
-        //            for (int i = 0; i < unsortedList.Length; i++)
-        //                list.Add(unsortedList[i]);
-        //            list.Sort(startIndex, sortCount + 1, comparer);
-        //            for (int i = startIndex; i < sortCount; i++)
-        //                Assert.InRange(comparer.Compare(list[i], list[i + 1]), int.MinValue, 0);
-        //        }
-        //}
-
-        internal virtual void Test_Sort_intintIComparer_WithoutDuplicates(ref ValueListBuilder<T> list, int startIndex, int sortCount, IComparer<T> comparer)
+        internal virtual void Test_Sort_intintIComparer_WithoutDuplicates(ref ValueListBuilder<T> unsortedList, ref ValueListBuilder<T> list, int count)
         {
-            //IComparer<T> comparer = GetIComparer();
-            //for (int startIndex = 0; startIndex < count - 2; startIndex++)
-            //    for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-            //    {
-            //        List<T> list = new List<T>(unsortedList.Length);
-            //        for (int i = 0; i < unsortedList.Length; i++)
-            //            list.Add(unsortedList[i]);
+            WriteData(ref unsortedList, count);
+            IComparer<T> comparer = GetIComparer();
+            for (int startIndex = 0; startIndex < count - 2; startIndex++)
+                for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
+                {
+                    list.Length = 0;
+                    list.Append(unsortedList.AsSpan());
                     list.Sort(startIndex, sortCount + 1, comparer);
                     for (int i = startIndex; i < sortCount; i++)
                         Assert.InRange(comparer.Compare(list[i], list[i + 1]), int.MinValue, 0);
-                //}
+                }
         }
 
         [Theory]
@@ -350,77 +247,33 @@ namespace SpanTools.Generator.Tests
         public void Sort_intintIComparer_WithDuplicates(int count)
         {
             var unsortedList = new ValueListBuilder<T>(count);
+            var list = new ValueListBuilder<T>(count);
             try
             {
-                WriteData(ref unsortedList, count);
-                IComparer<T> comparer = GetIComparer();
-                unsortedList.Append(unsortedList[0]);
-                for (int startIndex = 0; startIndex < count - 2; startIndex++)
-                    for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-                    {
-                        var list = new ValueListBuilder<T>(count);
-                        try
-                        {
-                            for (int i = 0; i < count; i++)
-                                list.Append(unsortedList[i]);
-                            Test_Sort_intintIComparer_WithDuplicates(ref list, startIndex, sortCount, comparer);
-                        }
-                        finally
-                        {
-                            list.Dispose();
-                        }
-                    }
+                Test_Sort_intintIComparer_WithDuplicates(ref unsortedList, ref list, count);
             }
             finally
             {
                 unsortedList.Dispose();
+                list.Dispose();
             }
-
-            //List<T> unsortedList = GenericListFactory(count);
-            //SCG.IComparer<T> comparer = GetIComparer();
-            //unsortedList.Add(unsortedList[0]);
-            //for (int startIndex = 0; startIndex < count - 2; startIndex++)
-            //    for (int sortCount = 2; sortCount < count - startIndex; sortCount++)
-            //    {
-            //        List<T> list = new List<T>(unsortedList);
-            //        list.Sort(startIndex, sortCount + 1, comparer);
-            //        for (int i = startIndex; i < sortCount; i++)
-            //            Assert.InRange(comparer.Compare(list[i], list[i + 1]), int.MinValue, 1);
-            //    }
         }
 
-        internal virtual void Test_Sort_intintIComparer_WithDuplicates(ref ValueListBuilder<T> list, int startIndex, int sortCount, IComparer<T> comparer)
+        internal virtual void Test_Sort_intintIComparer_WithDuplicates(ref ValueListBuilder<T> unsortedList, ref ValueListBuilder<T> list, int count)
         {
-            list.Sort(startIndex, sortCount + 1, comparer);
-            for (int i = startIndex; i < sortCount; i++)
-                Assert.InRange(comparer.Compare(list[i], list[i + 1]), int.MinValue, 1);
+            WriteData(ref unsortedList, count);
+            IComparer<T> comparer = GetIComparer();
+            unsortedList.Append(unsortedList[0]);
+            for (int startIndex = 0; startIndex < count - 2; startIndex++)
+                for (int sortCount = 2; sortCount < count - startIndex; sortCount++)
+                {
+                    list.Length = 0;
+                    list.Append(unsortedList.AsSpan());
+                    list.Sort(startIndex, sortCount + 1, comparer);
+                    for (int i = startIndex; i < sortCount; i++)
+                        Assert.InRange(comparer.Compare(list[i], list[i + 1]), int.MinValue, 1);
+                }
         }
-
-        //[Theory]
-        //[MemberData(nameof(ValidCollectionSizes))]
-        //public void Sort_intintIComparer_NegativeRange_ThrowsArgumentOutOfRangeException(int count)
-        //{
-        //    List<T> list = GenericListFactory(count);
-        //    Tuple<int, int>[] InvalidParameters = new Tuple<int, int>[]
-        //    {
-        //        Tuple.Create(-1,-1),
-        //        Tuple.Create(-1, 0),
-        //        Tuple.Create(-1, 1),
-        //        Tuple.Create(-1, 2),
-        //        Tuple.Create(-2, 0),
-        //        Tuple.Create(int.MinValue, 0),
-        //        Tuple.Create(0 ,-1),
-        //        Tuple.Create(0 ,-2),
-        //        Tuple.Create(0 , int.MinValue),
-        //        Tuple.Create(1 ,-1),
-        //        Tuple.Create(2 ,-1),
-        //    };
-
-        //    Assert.All(InvalidParameters, invalidSet =>
-        //    {
-        //        Assert.Throws<ArgumentOutOfRangeException>(() => list.Sort(invalidSet.Item1, invalidSet.Item2, GetIComparer()));
-        //    });
-        //}
 
         [Theory]
         [MemberData(nameof(ValidCollectionSizes))]
@@ -475,24 +328,6 @@ namespace SpanTools.Generator.Tests
 
             Assert.Fail($"Expected ArgumentOutOfRangeException for index={index}, count={count}.");
         }
-
-        //[Theory]
-        //[MemberData(nameof(ValidCollectionSizes))]
-        //public void Sort_intintIComparer_InvalidRange_ThrowsArgumentException(int count)
-        //{
-        //    List<T> list = GenericListFactory(count);
-        //    Tuple<int, int>[] InvalidParameters = new Tuple<int, int>[]
-        //    {
-        //        Tuple.Create(count, 1),
-        //        Tuple.Create(count + 1, 0),
-        //        Tuple.Create(int.MaxValue, 0),
-        //    };
-
-        //    Assert.All(InvalidParameters, invalidSet =>
-        //    {
-        //        AssertExtensions.Throws<ArgumentException>(null, () => list.Sort(invalidSet.Item1, invalidSet.Item2, GetIComparer()));
-        //    });
-        //}
 
         [Theory]
         [MemberData(nameof(ValidCollectionSizes))]
@@ -659,15 +494,7 @@ namespace SpanTools.Generator.Tests
             var list = new ValueListBuilder<int>(stackalloc int[count]);
             try
             {
-                WriteData(ref unsortedList, count);
-                IComparer<int> comparer = GetIComparer();
-                for (int startIndex = 0; startIndex < count - 2; startIndex++)
-                    for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-                    {
-                        for (int i = 0; i < count; i++)
-                            list.Append(unsortedList[i]);
-                        Test_Sort_intintIComparer_WithoutDuplicates(ref list, startIndex, sortCount, comparer);
-                    }
+                Test_Sort_intintIComparer_WithoutDuplicates(ref unsortedList, ref list, count);
             }
             finally
             {
@@ -684,16 +511,7 @@ namespace SpanTools.Generator.Tests
             var list = new ValueListBuilder<int>(stackalloc int[count]);
             try
             {
-                WriteData(ref unsortedList, count);
-                IComparer<int> comparer = GetIComparer();
-                unsortedList.Append(unsortedList[0]);
-                for (int startIndex = 0; startIndex < count - 2; startIndex++)
-                    for (int sortCount = 1; sortCount < count - startIndex; sortCount++)
-                    {
-                        for (int i = 0; i < count; i++)
-                            list.Append(unsortedList[i]);
-                        Test_Sort_intintIComparer_WithDuplicates(ref list, startIndex, sortCount, comparer);
-                    }
+                Test_Sort_intintIComparer_WithDuplicates(ref unsortedList, ref list, count);
             }
             finally
             {
