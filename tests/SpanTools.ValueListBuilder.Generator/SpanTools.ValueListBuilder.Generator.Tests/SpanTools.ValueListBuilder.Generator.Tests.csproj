@@ -90,13 +90,13 @@
       <_J2N_Version_Numeric Condition="$(_J2N_Version_Numeric) != ''">$([System.Version]::Parse('$(_J2N_Version_Numeric)'))</_J2N_Version_Numeric>
 
       <_J2N_Version_2_0_Or_Greater>false</_J2N_Version_2_0_Or_Greater>
-      <_J2N_Version_2_0_Or_Greater Condition="$([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2">true</_J2N_Version_2_0_Or_Greater>
+      <_J2N_Version_2_0_Or_Greater Condition="'$(_J2N_Version_Numeric)' != '' And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2">true</_J2N_Version_2_0_Or_Greater>
 
       <_J2N_Version_2_1_Or_Greater>false</_J2N_Version_2_1_Or_Greater>
-      <_J2N_Version_2_1_Or_Greater Condition="$([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2 And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Minor) &gt;= 1">true</_J2N_Version_2_1_Or_Greater>
+      <_J2N_Version_2_1_Or_Greater Condition="'$(_J2N_Version_Numeric)' != '' And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2 And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Minor) &gt;= 1">true</_J2N_Version_2_1_Or_Greater>
 
       <_J2N_Version_2_2_Or_Greater>false</_J2N_Version_2_2_Or_Greater>
-      <_J2N_Version_2_2_Or_Greater Condition="$([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2 And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Minor) &gt;= 2">true</_J2N_Version_2_2_Or_Greater>
+      <_J2N_Version_2_2_Or_Greater Condition="'$(_J2N_Version_Numeric)' != '' And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2 And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Minor) &gt;= 2">true</_J2N_Version_2_2_Or_Greater>
 
       <!-- This is defined in SpanTools.ValueStringBuilder.Generator.targets (in the NuGet package) -->
       <DefineConstants Condition=" '$(_J2N_Version_Raw_Trimmed)' != '' ">$(DefineConstants);FEATURE_J2N</DefineConstants>
