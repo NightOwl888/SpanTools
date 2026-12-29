@@ -12,9 +12,18 @@
   </PropertyGroup>
 
   <ItemGroup Label="Test Matrix">
+    <MatrixOption Include="UseJ2N" Values="true;false" />
     <MatrixOption Include="RootNamespace" Values="MyNamespace;Lucene.Net" />
     <MatrixOption Include="ValueListBuilder_Namespace" Values="MyNamespace;global::;Lucene.Net;" />
     <MatrixOption Include="ValueListBuilder_IncludeAsMemoryMethods" Values="true;false" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test Matrix Packages">
+    <MatrixPackageReference Include="UseJ2N">
+      <WhenValue>true</WhenValue>
+      <PackageId>J2N</PackageId>
+      <Versions>2.2.0-alpha-0053</Versions>
+    </MatrixPackageReference>
   </ItemGroup>
 
   <ItemGroup>
