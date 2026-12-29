@@ -14,6 +14,10 @@ namespace SpanTools
     [Generator]
     public sealed class ValueListBuilderGenerator : IIncrementalGenerator
     {
+        private static readonly Version Version_2_0 = new Version(2, 0);
+        private static readonly Version Version_2_1 = new Version(2, 1);
+        private static readonly Version Version_2_2 = new Version(2, 2);
+
         void IIncrementalGenerator.Initialize(IncrementalGeneratorInitializationContext context)
         {
             // ---------- props provider (single ValueListBuilderOptions) ----------
@@ -104,6 +108,24 @@ namespace SpanTools
                 else if (key.Equals("ValueListBuilder_IncludeAsMemoryMethods".AsSpan(), StringComparison.OrdinalIgnoreCase))
                 {
                     options.IncludeAsMemory = IsTrue(value, options.IncludeAsMemory);
+                }
+                else if (key.Equals("ValueListBuilder_IncludesJ2N".AsSpan(), StringComparison.OrdinalIgnoreCase))
+                {
+                    options.IncludesJ2N = IsTrue(value, defaultValue: false);
+                }
+                else if (key.Equals("ValueListBuilder_J2NPackageVersion".AsSpan(), StringComparison.Ordinal))
+                {
+                    if (!value.IsEmpty)
+                    {
+                        int preIndex = value.IndexOf('-');
+                        ReadOnlySpan<char> numeric = preIndex < 0 ? value : value.Slice(0, preIndex);
+                        if (Version.TryParse(numeric.ToString(), out var version))
+                        {
+                            options.IncludesJ2N_2_0_Or_Greater = (version >= Version_2_0);
+                            options.IncludesJ2N_2_1_Or_Greater = (version >= Version_2_1);
+                            options.IncludesJ2N_2_2_Or_Greater = (version >= Version_2_2);
+                        }
+                    }
                 }
             }
 

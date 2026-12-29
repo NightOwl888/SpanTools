@@ -13,12 +13,22 @@
     <ValueListBuilder_Namespace>MyNamespace</ValueListBuilder_Namespace>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <SpanTools_TasksAssembly>$(MSBuildThisFileDirectory)..\..\src\SpanTools.Tasks\bin\$(Configuration)\netstandard2.0\SpanTools.Tasks.dll</SpanTools_TasksAssembly>
+  </PropertyGroup>
+
   <ItemGroup>
+    <ProjectReference Include="..\..\src\SpanTools.Tasks\SpanTools.Tasks.csproj"
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\SpanTools.ValueListBuilder.Generator\SpanTools.ValueListBuilder.Generator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <Import Project="..\..\src\SpanTools.ValueListBuilder.Generator.Package\SpanTools.ValueListBuilder.Generator.targets" />
+
+  <ItemGroup>
+    <PackageReference Include="J2N" VersionOverride="2.2.0-alpha-0053" />
+  </ItemGroup>
 
 </Project>

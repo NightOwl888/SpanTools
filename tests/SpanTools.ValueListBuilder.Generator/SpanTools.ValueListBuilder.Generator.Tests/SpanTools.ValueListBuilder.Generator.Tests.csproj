@@ -61,7 +61,40 @@
 
   <Target Name="SetDefineConstants" BeforeTargets="CoreCompile">
 
+    <!-- Get explicit Version from PackageReference metadata -->
+    <ItemGroup>
+      <!-- filter PackageReference(s) with matching ID -->
+      <__J2N_PkgRef Include="@(PackageReference)" Condition="'%(PackageReference.Identity)' == 'J2N'" />
+    </ItemGroup>
+
     <PropertyGroup Label="Compilation Options">
+      <__J2N_PkgRef_Version>@(__J2N_PkgRef->'%(VersionOverride)')</__J2N_PkgRef_Version>
+
+      <_J2N_Version_Raw_Trimmed>$(__J2N_PkgRef_Version.Trim())</_J2N_Version_Raw_Trimmed>
+
+      <_J2N_Version_Numeric></_J2N_Version_Numeric>
+      <!-- Extract leading numeric version (major[.minor][.patch]) from possibly prerelease string
+         e.g. "2.2.0-alpha-0026" -> "2.2.0", "2.1" -> "2.1" -->
+      <_J2N_Version_Numeric>$([System.Text.RegularExpressions.Regex]::Match('$(_J2N_Version_Raw_Trimmed)','^\d+(\.\d+){0,2}').Value)</_J2N_Version_Numeric>
+
+      <!-- Default empty -> avoid trying to Parse empty string -->
+      <_J2N_Version_Numeric Condition="$(_J2N_Version_Numeric) != ''">$([System.Version]::Parse('$(_J2N_Version_Numeric)'))</_J2N_Version_Numeric>
+
+      <_J2N_Version_2_0_Or_Greater>false</_J2N_Version_2_0_Or_Greater>
+      <_J2N_Version_2_0_Or_Greater Condition="$([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2">true</_J2N_Version_2_0_Or_Greater>
+
+      <_J2N_Version_2_1_Or_Greater>false</_J2N_Version_2_1_Or_Greater>
+      <_J2N_Version_2_1_Or_Greater Condition="$([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2 And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Minor) &gt;= 1">true</_J2N_Version_2_1_Or_Greater>
+
+      <_J2N_Version_2_2_Or_Greater>false</_J2N_Version_2_2_Or_Greater>
+      <_J2N_Version_2_2_Or_Greater Condition="$([System.Version]::Parse('$(_J2N_Version_Numeric)').Major) &gt;= 2 And $([System.Version]::Parse('$(_J2N_Version_Numeric)').Minor) &gt;= 2">true</_J2N_Version_2_2_Or_Greater>
+
+      <!-- This is defined in SpanTools.ValueStringBuilder.Generator.targets (in the NuGet package) -->
+      <DefineConstants Condition=" '$(_J2N_Version_Raw_Trimmed)' != '' ">$(DefineConstants);FEATURE_J2N</DefineConstants>
+      <DefineConstants Condition=" '$(_J2N_Version_2_0_Or_Greater.ToLower())' == 'true' ">$(DefineConstants);FEATURE_J2N_2_0_OR_GREATER</DefineConstants>
+      <DefineConstants Condition=" '$(_J2N_Version_2_1_Or_Greater.ToLower())' == 'true' ">$(DefineConstants);FEATURE_J2N_2_1_OR_GREATER</DefineConstants>
+      <DefineConstants Condition=" '$(_J2N_Version_2_2_Or_Greater.ToLower())' == 'true' ">$(DefineConstants);FEATURE_J2N_2_2_OR_GREATER</DefineConstants>
+
       <_EffectiveNamespace>$(RootNamespace)</_EffectiveNamespace>
       <_EffectiveNamespace Condition=" '$(ValueListBuilder_Namespace)' != '' ">$(ValueListBuilder_Namespace)</_EffectiveNamespace>
       <DefineConstants Condition=" '$(_EffectiveNamespace)' == 'MyNamespace' ">$(DefineConstants);FEATURE_NAMESPACE_MYNAMESPACE</DefineConstants>
@@ -75,6 +108,8 @@
 
   <Target Name="EnsureNuGetPackageBuilt" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipPackageBuild.ToLower())' != 'true' ">
 
+    
+    
     <Message Importance="high" Text="Running NuGet Package Build..." />
 
     <!-- Build the project that produces the NuGet package -->
@@ -89,24 +124,24 @@
 
     <PropertyGroup>
       <_CurrentPackageVersionDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(_RestorePackagesPath)\$(_SpanToolsPackageVersion)'))</_CurrentPackageVersionDirectory>
+      <!--<_PreviousPackageVersionDirectory Condition="'$(_PreviousSpanToolsPackageVersion)' != ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(_RestorePackagesPath)\$(_PreviousSpanToolsPackageVersion)'))</_PreviousPackageVersionDirectory>-->
     </PropertyGroup>
 
     <ItemGroup>
       <_StalePackageCacheDirectories Include="@(_PackageCacheVersionDirectories)" />
       <_StalePackageCacheDirectories Remove="$(_CurrentPackageVersionDirectory)" />
+      <_StalePackageCacheDirectories Remove="$(_PreviousPackageVersionDirectory)" Condition="'$(_PreviousPackageVersionDirectory)' != ''" />
     </ItemGroup>
 
-    <Message
-      Importance="high"
-      Text="Current package cache directory: $(_CurrentPackageVersionDirectory)" />
+    <Message Importance="high" Text="Current package cache directory: $(_CurrentPackageVersionDirectory)" />
 
-    <Message
-      Importance="high"
-      Text="Removing stale package cache directories: @(_StalePackageCacheDirectories)" />
+    <Message Importance="high" Text="Previous package cache directory: $(_PreviousPackageVersionDirectory)" />
 
-    <ForceDeleteDirectory
+    <Message Importance="high" Text="Removing stale package cache directories: @(_StalePackageCacheDirectories)" />
+
+    <!--<ForceDeleteDirectory
       DirectoryPath="%(_StalePackageCacheDirectories.Identity)"
-      Condition="'@(_StalePackageCacheDirectories)' != ''" />
+      Condition="'@(_StalePackageCacheDirectories)' != ''" />-->
 
     <!-- Mark restore data as stale so MSBuild will re-run restore -->
     <Delete Files="$(BaseIntermediateOutputPath)project.assets.json" ContinueOnError="true" />

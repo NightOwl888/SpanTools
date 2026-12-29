@@ -20,13 +20,6 @@ namespace SpanTools.Generator.Tests
     {
         #region Helper Methods
 
-        public static IEnumerable<object[]> ValidCollectionSizes()
-        {
-            yield return new object[] { 0 };
-            yield return new object[] { 1 };
-            yield return new object[] { 75 };
-        }
-
         public static IEnumerable<object[]> ValidCollectionSizes_GreaterThanOne()
         {
             yield return new object[] { 2 };

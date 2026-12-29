@@ -1,20 +1,30 @@
 ﻿using Microsoft.CodeAnalysis;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Drawing;
 
 namespace SpanTools.Builders
 {
     internal static class ValueListBuilderBuilder
     {
-        public static void GenerateImports(CodeBuilder cb)
+        public static void GenerateImports(CodeBuilder cb, bool includesJ2N_2_2_Or_Greater = false)
         {
+            //cb.WriteLineIf(includesJ2N_2_2_Or_Greater, "using J2N.Runtime.InteropServices;");
             cb.WriteLine("using System;");
             cb.WriteLine("using System.Buffers;");
             cb.WriteLine("using System.Collections.Generic;");
             cb.WriteLine("using System.ComponentModel;");
             cb.WriteLine("using System.Diagnostics;");
             cb.WriteLine("using System.Runtime.CompilerServices;");
+            //cb.WriteLineUnindented("#if NET5_0_OR_GREATER");
+            //cb.WriteLine("using System.Runtime.InteropServices;");
+            //cb.WriteLineUnindented("#endif");
+            cb.WriteLineIf(includesJ2N_2_2_Or_Greater, "using JCG = J2N.Collections.Generic;");
         }
 
-        public static void GenerateType(CodeBuilder cb, Accessibility accessibility = Accessibility.Internal, bool includeAsMemoryMethods = false)
+        public static void GenerateType(CodeBuilder cb, Accessibility accessibility = Accessibility.Internal, bool includeAsMemoryMethods = false, bool includesJ2N_2_2_Or_Greater = false)
         {
             cb.WriteLine("/// <summary>");
             cb.WriteLine("/// Represents a mutable set of elements and provides access to the underlying memory.");
@@ -274,6 +284,114 @@ namespace SpanTools.Builders
                 cb.WriteLine("}");
                 cb.WriteLine();
 
+                cb.WriteLine("/// <summary>");
+                cb.WriteLine("/// Adds the elements of the specified collection to the end of the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </summary>");
+                cb.WriteLine("/// <param name=\"source\">The collection whose elements should be added to the end of the");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/>. The collection itself cannot be <c>null</c>, but it");
+                cb.WriteLine("/// can contain elements that are <c>null</c> if type <typeparamref name=\"T\"/>");
+                cb.WriteLine("/// is a reference type.</param>");
+                cb.WriteLine("/// <exception cref=\"ArgumentNullException\"><paramref name=\"collection\"/> is <c>null</c>.</exception>");
+                cb.WriteLine("/// <remarks>");
+                cb.WriteLine("/// <see cref=\"ValueListBuilder{T}\"/> accepts <c>null</c> as a valid value for reference types");
+                cb.WriteLine("/// and allows duplicate elements.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// If the new <see cref=\"Count\"/> (the current <see cref=\"Count\"/> plus the length of the source span) will be");
+                cb.WriteLine("/// greater than <see cref=\"Capacity\"/>, the capacity of the <see cref=\"ValueListBuilder{T}\"/> is increased by");
+                cb.WriteLine("/// automatically reallocating the internal array from the shared array pool to accommodate the new elements,");
+                cb.WriteLine("/// and the existing elements are copied to the new array before the new elements are added.");
+                cb.WriteLine("/// <para/>");
+                cb.WriteLine("/// The order of the elements in the collection is preserved in the <see cref=\"ValueListBuilder{T}\"/>.");
+                cb.WriteLine("/// </remarks>");
+                cb.WriteLine("public void AddRange(IEnumerable<T> collection)");
+                cb.WriteLine("{");
+                cb.IndentBlock(() =>
+                {
+                    cb.WriteLine("if (collection is null)");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("throw new ArgumentNullException(nameof(collection));");
+                    });
+                    
+                    if (includesJ2N_2_2_Or_Greater)
+                    {
+                        cb.WriteLine();
+                        cb.WriteLine("if (collection is JCG.List<T> j2nList)");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            cb.WriteLine("AddRange(J2N.Runtime.InteropServices.CollectionMarshal.AsSpan(j2nList));");
+                            cb.WriteLine("return;");
+                        });
+                        cb.WriteLine("}");
+                    }
+
+                    cb.WriteLine();
+                    cb.WriteLineUnindented("#if NET5_0_OR_GREATER");
+                    cb.WriteLine("if (collection is List<T> bclList)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("AddRange(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(bclList));");
+                        cb.WriteLine("return;");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLineUnindented("#endif");
+
+                    cb.WriteLine();
+                    cb.WriteLine("if (collection is ICollection<T> c)");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("int count = c.Count;");
+                        cb.WriteLine("if (count > 0)");
+                        cb.WriteLine("{");
+                        cb.IndentBlock(() =>
+                        {
+                            cb.WriteLine("if (_span.Length - _pos < count)");
+                            cb.WriteLine("{");
+                            cb.IndentBlock(() =>
+                            {
+                                cb.WriteLine("Grow(checked(_pos + count));");
+                            });
+                            cb.WriteLine("}");
+                            cb.WriteLine();
+                            cb.WriteLine("if (_arrayFromPool is not null)");
+                            cb.WriteLine("{");
+                            cb.IndentBlock(() =>
+                            {
+                                cb.WriteLine("c.CopyTo(_arrayFromPool, _pos);");
+                                cb.WriteLine("_pos += count;");
+                            });
+                            cb.WriteLine("}");
+                            cb.WriteLine("else");
+                            cb.WriteLine("{");
+                            cb.IndentBlock(() =>
+                            {
+                                cb.WriteLine("foreach (T item in c)");
+                                cb.IndentBlock(() =>
+                                {
+                                    cb.WriteLine("Add(item);");
+                                });
+                            });
+                            cb.WriteLine("}");
+                        });
+                        cb.WriteLine("}");
+                    });
+                    cb.WriteLine("}");
+                    cb.WriteLine("else");
+                    cb.WriteLine("{");
+                    cb.IndentBlock(() =>
+                    {
+                        cb.WriteLine("foreach (T item in collection)");
+                        cb.IndentBlock(() =>
+                        {
+                            cb.WriteLine("Add(item);");
+                        });
+                    });
+                    cb.WriteLine("}");
+                });
+                cb.WriteLine("}");
 
                 cb.WriteLine("/// <summary>");
                 cb.WriteLine("/// Inserts an element into the <see cref=\"ValueListBuilder{T}\"/> at the specified index.");

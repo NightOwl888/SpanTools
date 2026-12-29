@@ -6,6 +6,17 @@
   <Target Name="GenerateValueListBuilderProps"
           BeforeTargets="CoreCompile">
 
+    <ResolvePackageVersionTask
+      Condition="'$(ProjectAssetsFile)' != ''"
+      ProjectAssetsFile="$(ProjectAssetsFile)"
+      TargetFramework="$(TargetFramework)"
+      TargetFrameworkMoniker="$(TargetFrameworkMoniker)"
+      PackageId="J2N"
+      EnableDiagnostics="$(SpanToolsDiagnositcs)">
+
+      <Output TaskParameter="PackageVersion" PropertyName="_ValueListBuilder_J2N_ResolvedPackageVersion" />
+    </ResolvePackageVersionTask>
+
     <PropertyGroup>
       <_ValueListBuilderPropsFile>$(IntermediateOutputPath)SpanTools.ValueListBuilder.Generator.props</_ValueListBuilderPropsFile>
     </PropertyGroup>
@@ -14,6 +25,8 @@
     <ItemGroup>
       <_ValueListBuilderProps Include="ValueListBuilder_Namespace=$(ValueListBuilder_Namespace)" />
       <_ValueListBuilderProps Include="ValueListBuilder_IncludeAsMemoryMethods=$(ValueListBuilder_IncludeAsMemoryMethods)" />
+      <_ValueListBuilderProps Include="ValueListBuilder_IncludesJ2N=$(ValueListBuilder_IncludesJ2N)" />
+      <_ValueListBuilderProps Include="ValueListBuilder_J2NPackageVersion=$(_ValueListBuilder_J2N_ResolvedPackageVersion)" />
     </ItemGroup>
 
     <!-- Write all properties to one file -->
@@ -28,5 +41,12 @@
     </ItemGroup>
 
   </Target>
+
+  <PropertyGroup>
+    <SpanTools_TasksAssembly Condition="'$(SpanTools_TasksAssembly)' == ''">$(MSBuildThisFileDirectory)..\tasks\SpanTools.Tasks.dll</SpanTools_TasksAssembly>
+  </PropertyGroup>
+
+  <!-- Task to read project.assets.json and extract package version for a PackageId -->
+  <UsingTask TaskName="SpanTools.Tasks.ResolvePackageVersionTask" AssemblyFile="$(SpanTools_TasksAssembly)" />
 
 </Project>

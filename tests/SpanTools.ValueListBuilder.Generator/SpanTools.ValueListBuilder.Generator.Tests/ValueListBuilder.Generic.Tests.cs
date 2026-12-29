@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using Xunit;
 using System.Diagnostics;
+using System.Linq;
+
 
 #if FEATURE_NAMESPACE_MYNAMESPACE
 using MyNamespace;
@@ -16,13 +18,40 @@ using Lucene.Net;
 
 namespace SpanTools.Generator.Tests
 {
-    public abstract partial class ValueListBuilder_Generic_Tests<T> where T : IEquatable<T>
+    public abstract partial class ValueListBuilder_Generic_Tests<T> : TestBase<T>
+        where T : IEquatable<T>
     {
-        protected abstract T CreateT(int seed);
+        protected virtual IEnumerable<T> InvalidValues => Array.Empty<T>();
 
-        protected virtual IComparer<T> GetIComparer()
+        /// <summary>
+        /// Creates an instance of an List{T} that can be used for testing.
+        /// </summary>
+        /// <returns>An instance of an List{T} that can be used for testing.</returns>
+        protected virtual List<T> GenericListFactory() => new List<T>();
+
+        /// <summary>
+        /// Creates an instance of an List{T} that can be used for testing.
+        /// </summary>
+        /// <param name="count">The number of unique items that the returned IList{T} contains.</param>
+        /// <returns>An instance of an List{T} that can be used for testing.</returns>
+        protected virtual List<T> GenericListFactory(int count)
         {
-            return Comparer<T>.Default;
+            List<T> collection = GenericListFactory();
+            AddToCollection(collection, count);
+            return collection;
+        }
+
+        protected virtual void AddToCollection(ICollection<T> collection, int numberOfItemsToAdd)
+        {
+            int seed = 9600;
+            IEqualityComparer<T> comparer = GetIEqualityComparer();
+            while (collection.Count < numberOfItemsToAdd)
+            {
+                T toAdd = CreateT(seed++);
+                while (collection.Contains(toAdd, comparer) || InvalidValues.Contains(toAdd, comparer))
+                    toAdd = CreateT(seed++);
+                collection.Add(toAdd);
+            }
         }
 
         // Similar to the CreateList() method from: https://github.com/dotnet/dotnet/blob/eb7e6f101f8088e6d4f816c73c0ce7bec94d1e17/src/runtime/src/libraries/Common/tests/System/Collections/TestBase.Generic.cs#L173

@@ -14,7 +14,7 @@
       PackageId="J2N"
       EnableDiagnostics="$(SpanToolsDiagnositcs)">
 
-      <Output TaskParameter="PackageVersion" PropertyName="_J2N_ResolvedPackageVersion" />
+      <Output TaskParameter="PackageVersion" PropertyName="_ValueStringBuilder_J2N_ResolvedPackageVersion" />
     </ResolvePackageVersionTask>
     
     <PropertyGroup>
@@ -27,7 +27,7 @@
       <_ValueStringBuilderProps Include="ValueStringBuilder_IncludeMaxLengthTracking=$(ValueStringBuilder_IncludeMaxLengthTracking)" />
       <_ValueStringBuilderProps Include="ValueStringBuilder_IncludeAsMemoryMethods=$(ValueStringBuilder_IncludeAsMemoryMethods)" />
       <_ValueStringBuilderProps Include="ValueStringBuilder_IncludesJ2N=$(ValueStringBuilder_IncludesJ2N)" />
-      <_ValueStringBuilderProps Include="ValueStringBuilder_J2NPackageVersion=$(_J2N_ResolvedPackageVersion)" />
+      <_ValueStringBuilderProps Include="ValueStringBuilder_J2NPackageVersion=$(_ValueStringBuilder_J2N_ResolvedPackageVersion)" />
       <_ValueStringBuilderProps Include="ValueStringBuilder_IncludeCodepointSupport=$(ValueStringBuilder_IncludeCodepointSupport)" />
       <_ValueStringBuilderProps Include="ValueStringBuilder_UseJavaStyleFormatting=$(ValueStringBuilder_UseJavaStyleFormatting)" />
       <_ValueStringBuilderProps Include="ValueStringBuilder_UseJavaStyleIndexOf=$(ValueStringBuilder_UseJavaStyleIndexOf)" />
